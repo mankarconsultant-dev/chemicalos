@@ -486,6 +486,21 @@ function rSupplier(){
     return{q,fl,total,eff,base,bad:fl.some(x=>x[0]==="bad")};});
 }
 async function acceptQuote(id){if(!currentUser||!cmpRfq){toast("Sign in as the buyer who owns this RFQ.");return}const r=S.rfqs.find(x=>x.id===cmpRfq);if(!r||r.buyer_id!==currentUser.id){toast("Only the RFQ owner can accept a quotation.");return}if(!window.confirm("Accept this supplier quotation and create an order? This will close the RFQ."))return;try{const {data,error}=await sb.rpc("accept_quote",{p_quote_id:id});if(error)throw error;await loadBackendData();recordActivity("quote.accepted","Quotation accepted and order created","quote",id,{order_id:data});toast("Quotation accepted. Order created.");go("acct");}catch(e){backendError(e)}}
+function smartQuoteInsights(rows,r){
+ if(!rows.length)return "";
+ const comparable=rows.filter(x=>!x.bad&&x.total!=null&&x.q.cur===x.base);
+ const cheapest=comparable.length?comparable.reduce((a,b)=>b.total<a.total?b:a):null;
+ const fastest=rows.filter(x=>x.q.lead!=null).sort((a,b)=>a.q.lead-b.q.lead)[0]||null;
+ const docComplete=rows.filter(x=>(r.docs||[]).every(d=>(x.q.docs||[]).includes(d)));
+ const issues=rows.filter(x=>x.fl&&x.fl.length);
+ const bits=[];
+ if(cheapest)bits.push("<b>Lowest comparable total:</b> "+esc(cheapest.q.sup)+" ("+money(cheapest.total,cheapest.q.cur)+")");
+ else bits.push("No quotation has a fully comparable total yet. Check currency, freight and missing pricing details.");
+ if(fastest)bits.push("<b>Shortest stated lead time:</b> "+esc(fastest.q.sup)+" ("+esc(fastest.q.lead)+" days)");
+ if((r.docs||[]).length)bits.push("<b>Requested documents:</b> "+docComplete.length+" of "+rows.length+" quote(s) list all requested documents.");
+ if(issues.length)bits.push("<b>Review:</b> "+issues.length+" quotation(s) have comparison flags or missing details.");
+ return '<div class="smart-note"><b>Smart quote insights</b><br>'+bits.join("<br>")+'<br><span class="mut">Automated checks based on submitted quotation fields. Not an AI judgement, supplier verification or purchase recommendation.</span></div>';
+}
 function rCompare(){
   const el=$("#v-compare");if(!cmpRfq||!S.rfqs.find(r=>r.id===cmpRfq))cmpRfq=S.rfqs[0]&&S.rfqs[0].id;
   if(!cmpRfq){el.innerHTML='<h2>Compare quotations</h2><div class="card">No RFQs yet.</div>';return}
@@ -497,7 +512,7 @@ function rCompare(){
   const line=(l,fn)=>`<tr><td>${l}</td>${rows.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
   el.innerHTML=`<h2>Compare quotations</h2>
   <select onchange="cmpRfq=this.value;rCompare()">${S.rfqs.map(x=>`<option value="${x.id}" ${x.id===r.id?"selected":""}>${esc(x.chem)}, ${esc(x.qty)} ${esc(x.unit)}${x.demo?" (fictional)":""}</option>`).join("")}</select>
-  <div class="card" style="margin-top:10px"><b>Asked for:</b> ${esc(r.chem)} ${esc(r.cas)} · ${esc(r.grade||"any grade")} · ${esc(r.qty)} ${esc(r.unit)} · ${esc(r.loc)}<small class="mut" style="display:block">${esc(r.spec)}</small></div>
+  <div class="card" style="margin-top:10px"><b>Asked for:</b> ${esc(r.chem)} ${esc(r.cas)} · ${esc(r.grade||"any grade")} · ${esc(r.qty)} ${esc(r.unit)} · ${esc(r.loc)}<small class="mut" style="display:block">${esc(r.spec)}</small></div>${smartQuoteInsights(rows,r)}
   <div class="sortbar"><span class="mut">Sort by</span>${[["price","Price"],["lead","Lead time"],["moq","MOQ"]].map(([k,l])=>`<button class="btn sm sec ${sortBy===k?"on":""}" onclick="sortBy='${k}';rCompare()">${l}</button>`).join("")}<button class="btn sm" onclick="qPre='${r.id}';go('supplier')">Add quote</button></div>
   ${rows.length?`<div class="tw"><table><tr><th></th>${rows.map(x=>`<th>${esc(x.q.sup)}${x.q.demo?'<span class="tag demo">fictional</span>':""}${best&&best===x?'<span class="tag best">Lowest comparable total</span>':""}</th>`).join("")}</tr>
   ${line("Grade offered",x=>x.q.grade?esc(x.q.grade):m)}
