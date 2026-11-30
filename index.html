@@ -692,7 +692,7 @@ function assistantReply(raw){
   if(!buyer)return "Quotation comparison is available in the buyer workspace. Sign in with a buyer account to compare your RFQ responses.";
   const own=S.rfqs.filter(r=>!r.demo&&r.buyer_id===currentUser.id),withQuotes=own.filter(r=>qCount(r.id)>0);
   if(!withQuotes.length)return "I don't see any RFQs with supplier quotations yet. Once suppliers respond, open Compare Quotes to review price, MOQ, lead time and documents.";
-  return "You have "+withQuotes.length+" RFQ(s) with supplier responses. I can open the comparison for the first one, or choose a specific RFQ from your Compare Quotes page.<div class='assist-result'><b>"+esc(withQuotes[0].chem)+"</b><small>"+qCount(withQuotes[0].id)+" supplier quotation(s)</small><button class='btn sm' style='margin-top:8px' onclick="cmpRfq='"+withQuotes[0].id+"';go('compare')">Open comparison</button></div>";
+  return "You have "+withQuotes.length+" RFQ(s) with supplier responses. I can open the comparison for the first one, or choose a specific RFQ from your Compare Quotes page.<div class='assist-result'><b>"+esc(withQuotes[0].chem)+"</b><small>"+qCount(withQuotes[0].id)+" supplier quotation(s)</small><button class='btn sm' style='margin-top:8px' onclick=\\"cmpRfq='"+withQuotes[0].id+"';go('compare')\\">Open comparison</button></div>";
  }
  if(/(post|create|write|make).*(rfq|requirement)|rfq/.test(t)){
   if(!buyer)return "Posting RFQs is a buyer feature. Sign in with a buyer account to create a sourcing requirement.";
