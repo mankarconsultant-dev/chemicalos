@@ -322,6 +322,7 @@ nav button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1
 .seller-callout{margin:16px 0;padding:19px;border:1px solid #dfe8f3;border-radius:16px;background:#f7f9fd}.seller-callout p{margin:5px 0 12px;color:#718096;font-size:13px}.portal-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.portal-metrics div{padding:17px;border:1px solid #e3eaf3;border-radius:15px;background:#fff}.portal-metrics span{display:block;color:#718096;font-size:12px}.portal-metrics b{display:block;font-size:27px;color:#2c5fc4;margin-top:4px}
 @media(max-width:600px){.portal-choice-grid{grid-template-columns:1fr}.portal-choice{min-height:210px;padding:21px}.portal-welcome{border-radius:19px;padding:27px 22px}.portal-tools-grid{grid-template-columns:1fr}.portal-tool{min-height:112px}.buyer-search-row{flex-direction:column}.buyer-search-row .btn{width:100%}.portal-metrics{gap:7px}.portal-metrics div{padding:12px 10px}.portal-metrics b{font-size:23px}.portal-trust{display:block}.portal-trust span{display:block;margin-top:5px}}
 .portal-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:12px;margin-top:12px}.portal-shortcut{padding:13px 0;border-top:1px solid #e8edf4;cursor:pointer}.portal-shortcut:first-of-type{border-top:0}.portal-shortcut b{display:block;color:#263750;font-size:14px}.portal-shortcut span{display:block;color:#7a8799;font-size:12px;margin-top:3px}.portal-shortcut:hover b{color:#3267d6}@media(max-width:700px){.portal-dashboard-grid{grid-template-columns:1fr}}
+.smart-note{margin:10px 0;padding:12px 14px;border:1px solid #dce7f7;border-radius:14px;background:linear-gradient(110deg,#f5f8ff,#f3fbfa);color:#596c87;font-size:12px;line-height:1.5}.smart-note b{color:#315eae}
 </style>
 
 </head>
@@ -485,6 +486,21 @@ function rSupplier(){
     return{q,fl,total,eff,base,bad:fl.some(x=>x[0]==="bad")};});
 }
 async function acceptQuote(id){if(!currentUser||!cmpRfq){toast("Sign in as the buyer who owns this RFQ.");return}const r=S.rfqs.find(x=>x.id===cmpRfq);if(!r||r.buyer_id!==currentUser.id){toast("Only the RFQ owner can accept a quotation.");return}if(!window.confirm("Accept this supplier quotation and create an order? This will close the RFQ."))return;try{const {data,error}=await sb.rpc("accept_quote",{p_quote_id:id});if(error)throw error;await loadBackendData();recordActivity("quote.accepted","Quotation accepted and order created","quote",id,{order_id:data});toast("Quotation accepted. Order created.");go("acct");}catch(e){backendError(e)}}
+function smartQuoteInsights(rows,r){
+ if(!rows.length)return "";
+ const comparable=rows.filter(x=>!x.bad&&x.total!=null&&x.q.cur===x.base);
+ const cheapest=comparable.length?comparable.reduce((a,b)=>b.total<a.total?b:a):null;
+ const fastest=rows.filter(x=>x.q.lead!=null).sort((a,b)=>a.q.lead-b.q.lead)[0]||null;
+ const docComplete=rows.filter(x=>(r.docs||[]).every(d=>(x.q.docs||[]).includes(d)));
+ const issues=rows.filter(x=>x.fl&&x.fl.length);
+ const bits=[];
+ if(cheapest)bits.push("<b>Lowest comparable total:</b> "+esc(cheapest.q.sup)+" ("+money(cheapest.total,cheapest.q.cur)+")");
+ else bits.push("No quotation has a fully comparable total yet. Check currency, freight and missing pricing details.");
+ if(fastest)bits.push("<b>Shortest stated lead time:</b> "+esc(fastest.q.sup)+" ("+esc(fastest.q.lead)+" days)");
+ if((r.docs||[]).length)bits.push("<b>Requested documents:</b> "+docComplete.length+" of "+rows.length+" quote(s) list all requested documents.");
+ if(issues.length)bits.push("<b>Review:</b> "+issues.length+" quotation(s) have comparison flags or missing details.");
+ return '<div class="smart-note"><b>Smart quote insights</b><br>'+bits.join("<br>")+'<br><span class="mut">Automated checks based on submitted quotation fields. Not an AI judgement, supplier verification or purchase recommendation.</span></div>';
+}
 function rCompare(){
   const el=$("#v-compare");if(!cmpRfq||!S.rfqs.find(r=>r.id===cmpRfq))cmpRfq=S.rfqs[0]&&S.rfqs[0].id;
   if(!cmpRfq){el.innerHTML='<h2>Compare quotations</h2><div class="card">No RFQs yet.</div>';return}
@@ -496,7 +512,7 @@ function rCompare(){
   const line=(l,fn)=>`<tr><td>${l}</td>${rows.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
   el.innerHTML=`<h2>Compare quotations</h2>
   <select onchange="cmpRfq=this.value;rCompare()">${S.rfqs.map(x=>`<option value="${x.id}" ${x.id===r.id?"selected":""}>${esc(x.chem)}, ${esc(x.qty)} ${esc(x.unit)}${x.demo?" (fictional)":""}</option>`).join("")}</select>
-  <div class="card" style="margin-top:10px"><b>Asked for:</b> ${esc(r.chem)} ${esc(r.cas)} · ${esc(r.grade||"any grade")} · ${esc(r.qty)} ${esc(r.unit)} · ${esc(r.loc)}<small class="mut" style="display:block">${esc(r.spec)}</small></div>
+  <div class="card" style="margin-top:10px"><b>Asked for:</b> ${esc(r.chem)} ${esc(r.cas)} · ${esc(r.grade||"any grade")} · ${esc(r.qty)} ${esc(r.unit)} · ${esc(r.loc)}<small class="mut" style="display:block">${esc(r.spec)}</small></div>${smartQuoteInsights(rows,r)}
   <div class="sortbar"><span class="mut">Sort by</span>${[["price","Price"],["lead","Lead time"],["moq","MOQ"]].map(([k,l])=>`<button class="btn sm sec ${sortBy===k?"on":""}" onclick="sortBy='${k}';rCompare()">${l}</button>`).join("")}<button class="btn sm" onclick="qPre='${r.id}';go('supplier')">Add quote</button></div>
   ${rows.length?`<div class="tw"><table><tr><th></th>${rows.map(x=>`<th>${esc(x.q.sup)}${x.q.demo?'<span class="tag demo">fictional</span>':""}${best&&best===x?'<span class="tag best">Lowest comparable total</span>':""}</th>`).join("")}</tr>
   ${line("Grade offered",x=>x.q.grade?esc(x.q.grade):m)}
@@ -549,15 +565,29 @@ function rMarket(){
   <div style="margin-top:8px">${sel("demo",[["1","Show sample listings (fictional)"],["0","Hide sample listings"]])}</div></details>
   <div id="cnt" class="mut nt"></div>${REG.includes(mk.cat)?'<div class="banner">Some products in this category are regulated or hazardous. Buying may need documents, permits or buyer checks, and many items are RFQ only.</div>':""}<div id="ml" class="pg"></div>`;mkList();
 }
+function smartText(v){return String(v||"").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9.-]+/g," ").trim()}
+function smartListingScore(l,q){
+ const query=smartText(q),tokens=query.split(/\\s+/).filter(Boolean);if(!tokens.length)return 0;
+ const fields={name:smartText(l.name),syn:smartText(l.syn),cas:smartText(l.cas),category:smartText(l.cat),grade:smartText(l.grade),supplier:smartText(l.sup),application:smartText(l.app),spec:smartText(l.spec)};
+ const all=Object.values(fields).join(" ");let score=0;
+ if(fields.cas===query)score+=120;if(fields.name===query)score+=100;
+ if(fields.name.includes(query))score+=65;if(fields.syn.includes(query))score+=55;
+ if(fields.cas.includes(query))score+=50;if(fields.category.includes(query))score+=20;
+ if(fields.grade.includes(query))score+=15;if(fields.supplier.includes(query))score+=10;
+ const matched=tokens.filter(t=>all.includes(t));score+=matched.length*12;
+ if(tokens.length>1&&matched.length===tokens.length)score+=18;
+ return score;
+}
 function mkList(){const q=mk.q.toLowerCase().trim(),g=mk.grade.toLowerCase().trim();
-  const L=LS().filter(l=>(mk.demo==="1"||!l.demo)&&(!q||[l.name,l.syn,l.cas,l.cat,l.sup].join(" ").toLowerCase().includes(q))&&(!mk.cat||l.cat===mk.cat)&&(!g||(l.grade||"").toLowerCase().includes(g))&&(!mk.type||(mk.type==="direct"?canDirect(l):l.ptype==="quote"))&&(!mk.sup||(mk.sup==="v")===isV(l))&&(!mk.pmax||(l.price!=null&&l.price<=+mk.pmax))&&(!mk.mmax||(l.moq!=null&&l.moq<=+mk.mmax))&&(!mk.loc||(l.cover||"").toLowerCase().includes(mk.loc.toLowerCase()))&&(!mk.av||(l.status==="Active"&&(l.avail==null||l.avail>0))));
-  L.sort(({new:(a,b)=>b.created-a.created,price:(a,b)=>(a.price==null)-(b.price==null)||a.price-b.price,moq:(a,b)=>(a.moq==null)-(b.moq==null)||a.moq-b.moq,name:(a,b)=>a.name.localeCompare(b.name)})[mk.sort||"new"]);
-  $("#cnt").textContent=L.length+" result(s)"+(mk.demo==="1"?" · includes sample listings (fictional)":"");
+  const L=LS().filter(l=>(mk.demo==="1"||!l.demo)&&(!q||[l.name,l.syn,l.cas,l.cat,l.sup,l.app,l.grade,l.spec].join(" ").toLowerCase().includes(q))&&(!mk.cat||l.cat===mk.cat)&&(!g||(l.grade||"").toLowerCase().includes(g))&&(!mk.type||(mk.type==="direct"?canDirect(l):l.ptype==="quote"))&&(!mk.sup||(mk.sup==="v")===isV(l))&&(!mk.pmax||(l.price!=null&&l.price<=+mk.pmax))&&(!mk.mmax||(l.moq!=null&&l.moq<=+mk.mmax))&&(!mk.loc||(l.cover||"").toLowerCase().includes(mk.loc.toLowerCase()))&&(!mk.av||(l.status==="Active"&&(l.avail==null||l.avail>0))));
+  if(q){L.forEach(l=>l._smartScore=smartListingScore(l,q));L.sort((a,b)=>b._smartScore-a._smartScore||(b.created||0)-(a.created||0));}
+  else L.sort(({new:(a,b)=>b.created-a.created,price:(a,b)=>(a.price==null)-(b.price==null)||a.price-b.price,moq:(a,b)=>(a.moq==null)-(b.moq==null)||a.moq-b.moq,name:(a,b)=>a.name.localeCompare(b.name)})[mk.sort||"new"]);
+  $("#cnt").textContent=L.length+" result(s)"+(q?" · smart relevance ranking":"")+(mk.demo==="1"?" · includes sample listings (fictional)":"");
   const real=LS().filter(l=>!l.demo).length;
-  $("#ml").innerHTML=L.length?L.map(card).join(""):`<div class="card" style="grid-column:1/-1"><b>No listings match your search.</b><p class="mut">${real?"Try a different search or filter.":"No supplier listings are live yet. Suppliers can add one from the Sell page. Nothing is shown as verified until a check is recorded."}</p><div class="acts"><button class="btn" onclick="prefill={chem:mk.q};go('buyer')">Post a requirement instead</button></div></div>`}
+  $("#ml").innerHTML=L.length?L.map(l=>card(l)).join(""):`<div class="card" style="grid-column:1/-1"><b>No listings match your search.</b><p class="mut">${real?"Try a different search or filter.":"No supplier listings are live yet. Suppliers can add one from the Sell page. Nothing is shown as verified until a check is recorded."}</p><div class="acts"><button class="btn" onclick="prefill={chem:mk.q};go('buyer')">Post a requirement instead</button></div></div>`}
 function mkDetail(){const l=LS().find(x=>x.id===mk.det);if(!l){mk.det=null;return rMarket()}
-  const why=directWhy(l),R=(a,b)=>`<div class="item"><span class="mut">${a}</span><span style="text-align:right">${b}</span></div>`,e=x=>esc(x||"not stated");
-  $("#v-market").innerHTML=`<button class="btn sm sec" onclick="mk.det=null;rMarket()">Back to listings</button><h2 style="margin-top:12px">${esc(l.name)} ${tags(l)}</h2>${l.demo?'<div class="banner">Sample listing. The supplier, price and stock shown are fictional examples and are not verified.</div>':""}<div class="card">
+  const why=directWhy(l),matchScore=smartListingScore(l,mk.q),R=(a,b)=>`<div class="item"><span class="mut">${a}</span><span style="text-align:right">${b}</span></div>`,e=x=>esc(x||"not stated");
+  $("#v-market").innerHTML=`<button class="btn sm sec" onclick="mk.det=null;rMarket()">Back to listings</button><h2 style="margin-top:12px">${esc(l.name)} ${tags(l)}</h2>${mk.q?'<p class="mut sm">Smart search match score: '+matchScore+' · Based on name, synonyms, CAS, category, grade and application. This is an automated relevance estimate, not an AI-generated recommendation.</p>':""}${l.demo?'<div class="banner">Sample listing. The supplier, price and stock shown are fictional examples and are not verified.</div>':""}<div class="card">
   ${R("Synonyms",e(l.syn))}${R("CAS",e(l.cas))}${R("Category",e(l.cat))}${R("Application",e(l.app))}${R("Grade",e(l.grade))}${R("Specifications",e(l.spec))}${R("Manufacturer / brand",e(l.mfr))}${R("Packaging",e(l.pack))}${R("Available",l.avail!=null?esc(l.avail+" "+l.unit):"not stated")}${R("MOQ",l.moq!=null?esc(l.moq+" "+l.unit):"not stated")}${R("Price",priceTxt(l))}${R("Freight / tax",esc("Freight: "+({included:"included",extra:"extra, quoted separately"}[l.ft]||"not stated")+" · Tax: "+(l.tx==="included"?"included":!l.tx||l.tx==="unknown"?"not stated":"extra "+l.tx+"%")))}${R("Supplier",esc(l.sup)+' <span class="mut">('+esc(vs(l))+")</span>")}${R("Lead time",l.lead!=null?esc(l.lead+" days"):"not stated")}${R("Delivery coverage",e(l.cover))}${R("Documents",l.docs&&l.docs.length?esc(l.docs.join(", "))+' <span class="mut">(listed by supplier, not reviewed)</span>':"none listed")}${R("Compliance",l.restricted==="Standard"?"No restriction recorded (this is not a compliance check)":"Restricted or regulated: RFQ only")}</div>
   <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Path A: direct order request</h3>${why?`<p class="mut">Not available: ${esc(why)}</p>`:`<label>Quantity (${esc(l.unit)})</label><input id="oq" type="number" step="any" min="0" oninput="calcOrder()"><div id="oc" class="mut" style="margin-top:8px">Enter a quantity.</div><div class="acts"><button class="btn" onclick="saveOrder()">Save order request</button></div>`}</div>
   <div class="card"><h3>Path B: RFQ and negotiation</h3><p class="mut">Use this for bulk, negotiated or customized buying.</p><div class="acts"><button class="btn sec" onclick="prefill={chem:'${esc(l.name.replace(/ \(sample listing\)/,"").replace(/'/g,""))}',cas:'${esc(l.cas)}',grade:'${esc((l.grade||"").replace(/'/g,""))}'};go('buyer')">Create RFQ from this listing</button></div></div></div>`;if(!why)calcOrder();
