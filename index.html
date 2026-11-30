@@ -323,6 +323,31 @@ nav button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1
 @media(max-width:600px){.portal-choice-grid{grid-template-columns:1fr}.portal-choice{min-height:210px;padding:21px}.portal-welcome{border-radius:19px;padding:27px 22px}.portal-tools-grid{grid-template-columns:1fr}.portal-tool{min-height:112px}.buyer-search-row{flex-direction:column}.buyer-search-row .btn{width:100%}.portal-metrics{gap:7px}.portal-metrics div{padding:12px 10px}.portal-metrics b{font-size:23px}.portal-trust{display:block}.portal-trust span{display:block;margin-top:5px}}
 .portal-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);gap:12px;margin-top:12px}.portal-shortcut{padding:13px 0;border-top:1px solid #e8edf4;cursor:pointer}.portal-shortcut:first-of-type{border-top:0}.portal-shortcut b{display:block;color:#263750;font-size:14px}.portal-shortcut span{display:block;color:#7a8799;font-size:12px;margin-top:3px}.portal-shortcut:hover b{color:#3267d6}@media(max-width:700px){.portal-dashboard-grid{grid-template-columns:1fr}}
 .smart-note{margin:10px 0;padding:12px 14px;border:1px solid #dce7f7;border-radius:14px;background:linear-gradient(110deg,#f5f8ff,#f3fbfa);color:#596c87;font-size:12px;line-height:1.5}.smart-note b{color:#315eae}
+
+/* ChemicalOS Assistant — API-free procurement copilot */
+.assist-shell{max-width:920px;margin:8px auto 22px}
+.assist-hero{position:relative;overflow:hidden;padding:clamp(22px,5vw,38px);border:1px solid #dfe8f5;border-radius:23px;background:linear-gradient(125deg,#fff 0%,#f3f7ff 58%,#eefaf7 100%);box-shadow:0 15px 42px rgba(30,55,95,.055)}
+.assist-hero:after{content:"";position:absolute;width:240px;height:240px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(94,139,239,.18),transparent 68%);pointer-events:none}
+.assist-orb{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#e7efff,#e3f8f2);color:#3266c8;font-size:21px;box-shadow:inset 0 0 0 1px #dce7f8}
+.assist-hero h1{font-size:clamp(29px,5vw,43px);letter-spacing:-.055em;line-height:1.08;margin:14px 0 9px}.assist-hero p{max-width:650px;color:#697991;margin:0;font-size:14px}
+.assist-status{display:inline-flex;align-items:center;gap:7px;margin-top:16px;padding:6px 10px;border:1px solid #dce9e8;border-radius:999px;background:#f5fbfa;color:#54766f;font-size:11px;font-weight:650}
+.assist-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#20aa8e}
+.assist-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.assist-chip{border:1px solid #e0e7f1;background:#fff;border-radius:999px;padding:8px 12px;color:#536681;font:600 12px system-ui;cursor:pointer;transition:.18s}
+.assist-chip:hover{border-color:#b8cae9;background:#f6f9ff;transform:translateY(-1px)}
+.assist-chat{border:1px solid #e1e8f1;border-radius:19px;background:rgba(255,255,255,.9);overflow:hidden;box-shadow:0 12px 32px rgba(30,55,95,.045)}
+.assist-messages{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:190px;max-height:52vh;overflow:auto}
+.assist-msg{max-width:90%;padding:12px 14px;border:1px solid #e5ebf3;border-radius:15px;background:#f8faff;color:#40516b;font-size:13px;line-height:1.6;white-space:pre-wrap}
+.assist-msg.user{align-self:flex-end;background:#edf3ff;border-color:#dce7fb;color:#294b85}
+.assist-msg.bot{align-self:flex-start}
+.assist-msg b{color:#1d3152}
+.assist-composer{display:flex;gap:9px;padding:12px;border-top:1px solid #e8edf4;background:#fbfcfe}
+.assist-composer input{min-width:0;flex:1}.assist-composer button{flex:0 0 auto}
+.assist-result{margin-top:8px;padding:12px;border:1px solid #e3eaf3;border-radius:13px;background:#fff}
+.assist-result b{display:block;color:#233653}.assist-result small{display:block;color:#78869a;margin-top:3px}
+.assist-disclaimer{padding:12px 15px;color:#7b8798;font-size:11px;line-height:1.5}
+@media(max-width:600px){.assist-composer{align-items:stretch}.assist-composer button{padding:9px 12px}.assist-msg{max-width:96%}.assist-hero{border-radius:18px}}
+
 </style>
 
 </head>
@@ -349,6 +374,7 @@ nav button.on::after{content:"";position:absolute;left:14px;right:14px;bottom:-1
   <section id="v-track" class="hide"></section>
   <section id="v-catalog" class="hide"></section>
   <section id="v-data" class="hide"></section>
+  <section id="v-assistant" class="hide"></section>
 </main>
 <footer class="foot">ChemicalOS is in early access. ChemicalOS uses Supabase for shared accounts, supplier listings, RFQs, quotations and orders. Sample catalog entries are fictional and clearly labelled.</footer>
 <div id="toast" class="toast hide"></div>
@@ -428,9 +454,9 @@ async function initBackend(){if(!SB_ON){toast("Supabase client could not load.")
 
 function log(m){S.act.unshift({t:Date.now(),m});S.act=S.act.slice(0,30)}
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>t.classList.add("hide"),2800)}
-const VIEWS=[["home","Home"],["buyhome","Buyer portal"],["sellhome","Seller portal"],["market","Browse"],["dash","Dashboard"],["buyer","Buyer"],["supplier","Supplier"],["listings","Listings"],["compare","Compare"],["track","Track"],["catalog","Catalog"],["data","Data"]];
+const VIEWS=[["home","Home"],["buyhome","Buyer portal"],["sellhome","Seller portal"],["market","Browse"],["assistant","AI Assistant"],["dash","Dashboard"],["buyer","Buyer"],["supplier","Supplier"],["listings","Listings"],["compare","Compare"],["track","Track"],["catalog","Catalog"],["data","Data"]];
 let cur="market",cmpRfq=null,sortBy="price",prefill=null,qPre=null;
-function go(v){if(["dash","buyer","compare","track"].includes(v)&&(!currentUser||!hasRole("buyer"))){if(!currentUser){toast("Sign in with a buyer account to continue.");v="auth";}else{toast("Buyer account access is required.");v="buyhome";}}if(["listings","supplier"].includes(v)&&(!currentUser||!hasRole("supplier"))){if(!currentUser){toast("Sign in with a supplier account to continue.");v="auth";}else{toast("Supplier account access is required.");v="sellhome";}}cur=v;[...VIEWS,["auth"],["sup"],["acct"]].forEach(([k])=>$("#v-"+k).classList.toggle("hide",k!==v));renderNav();renderCat();({home:rHome,buyhome:rBuyHome,sellhome:rSellHome,auth:rAuth,sup:rSup,acct:rAcct,market:rMarket,listings:rListings,dash:rDash,track:rTrack,buyer:rBuyer,supplier:rSupplier,compare:rCompare,catalog:rCatalog,data:rData})[v]();window.scrollTo(0,0)}
+function go(v){if(["dash","buyer","compare","track"].includes(v)&&(!currentUser||!hasRole("buyer"))){if(!currentUser){toast("Sign in with a buyer account to continue.");v="auth";}else{toast("Buyer account access is required.");v="buyhome";}}if(["listings","supplier"].includes(v)&&(!currentUser||!hasRole("supplier"))){if(!currentUser){toast("Sign in with a supplier account to continue.");v="auth";}else{toast("Supplier account access is required.");v="sellhome";}}cur=v;[...VIEWS,["auth"],["sup"],["acct"]].forEach(([k])=>$("#v-"+k).classList.toggle("hide",k!==v));renderNav();renderCat();({home:rHome,buyhome:rBuyHome,sellhome:rSellHome,auth:rAuth,sup:rSup,acct:rAcct,market:rMarket,assistant:rAssistant,listings:rListings,dash:rDash,track:rTrack,buyer:rBuyer,supplier:rSupplier,compare:rCompare,catalog:rCatalog,data:rData})[v]();window.scrollTo(0,0)}
 const qCount=id=>S.quotes.filter(q=>q.rfq===id).length;
 const rfqName=id=>{const r=S.rfqs.find(x=>x.id===id);return r?r.chem:"(removed RFQ)"};
 function rfqRow(r,btns){return `<div class="item"><div><b>${esc(r.chem)}</b>${r.demo?'<span class="tag demo">'+(r.scn?"test scenario":"fictional")+'</span>':""}<small>${esc(r.qty)} ${esc(r.unit)} · ${esc(r.loc||"location not set")} · needed ${esc(r.date||"date not set")} · ${qCount(r.id)} quote(s) · ${esc(r.status||"Open for quotes")}</small></div><div class="acts" style="margin:0">${btns}</div></div>`}
@@ -641,6 +667,77 @@ function rCatalog(){
 }
 function catList(){const q=($("#cs").value||"").toLowerCase();const L=CAT.filter(c=>c.join(" ").toLowerCase().includes(q));
   $("#cl").innerHTML=L.map((c,i)=>`<div class="card"><b>${esc(c[0])}</b><div class="mut">CAS ${esc(c[1])} · ${esc(c[2])}</div><div class="mut">Used in: ${esc(c[3])}</div><div class="acts"><button class="btn sm" onclick="prefill={chem:'${esc(c[0])}',cas:'${esc(c[1])}'};go('buyer')">Create RFQ</button></div></div>`).join("")||'<p class="mut">No matches. Try another name or CAS number.</p>'}
+
+let assistHistory=[];
+function assistantSay(html,who="bot"){const box=$("#assistMessages");if(!box)return;const d=document.createElement("div");d.className="assist-msg "+who;d.innerHTML=html;box.appendChild(d);box.scrollTop=box.scrollHeight;return d;}
+function assistantProducts(q){const query=smartText(q);return LS().filter(x=>!x.demo&&x.status==="Active").map(x=>({x,s:smartListingScore(x,query)})).filter(z=>z.s>0).sort((a,b)=>b.s-a.s).slice(0,5);}
+function assistantReply(raw){
+ const q=String(raw||"").trim();if(!q)return "Tell me what chemical or procurement task you need help with.";
+ const t=smartText(q),buyer=!!currentUser&&hasRole("buyer"),seller=!!currentUser&&hasRole("supplier");
+ if(/^(hi|hello|hey|help|what can you do)$/.test(t))return "I can help you explore chemicals, find matching supplier listings, review your own RFQs and explain quotation comparisons. Try asking “Find niacinamide”, “Show my RFQs”, or “Help me compare quotes”.";
+ if(/(find|search|source|supplier|availability|need|looking for|chemical|cas )/.test(t)){
+  const clean=q.replace(/^(please )?(find|search|source|supplier|availability|need|looking for)\s+/i,"").replace(/\b(suppliers?|chemical|available|availability|for me|please)\b/ig," ").trim()||q;
+  const hits=assistantProducts(clean);
+  if(hits.length){return "I found "+hits.length+" relevant published listing(s) in the live catalogue:<div>"+hits.map(z=>'<div class="assist-result"><b>'+esc(z.x.name)+'</b><small>'+esc(z.x.cat)+' · '+esc(z.x.grade||"Grade not stated")+' · CAS '+esc(z.x.cas||"not listed")+'</small><small>Supplier: '+esc(z.x.sup)+' · MOQ: '+esc(z.x.moq==null?"Not stated":z.x.moq+" "+z.x.unit)+'</small><button class="btn sm sec" style="margin-top:8px" onclick="browse({q:\''+esc(z.x.name).replace(/'/g,"\\'")+'\',demo:\'0\'})">Open listing</button></div>').join("")+"</div>These are catalogue matches, not confirmed stock or supplier endorsements.";}
+  if(buyer)return "I couldn't find a matching published listing in the current catalogue. You can post an RFQ so suppliers can respond with availability and pricing.";
+  return "I couldn't find a matching published listing. Try a chemical name, synonym or CAS number, or open the catalogue.";
+ }
+ if(/(my rfq|my requirement|my request|my order|my quote|my quotation|tracking)/.test(t)){
+  if(!currentUser)return "Sign in to let me review your account's procurement records.";
+  if(buyer){const mine=S.rfqs.filter(r=>!r.demo&&r.buyer_id===currentUser.id);if(!mine.length)return "You don't have any live RFQs in your account yet. You can create one from the Buyer portal.";return "Your account has "+mine.length+" RFQ(s):<div>"+mine.slice(0,6).map(r=>'<div class="assist-result"><b>'+esc(r.chem)+'</b><small>'+esc(r.qty+" "+r.unit)+" · "+esc(r.db_status||r.status)+" · "+qCount(r.id)+" quotation(s)"+'</small><button class="btn sm sec" style="margin-top:8px" onclick="cmpRfq=\''+r.id+'\';go(\'compare\')">Compare quotations</button></div>').join("")+"</div>";}
+  if(seller){const mine=S.quotes.filter(x=>!x.demo&&x.supplier_id===currentUser.id);return "Your supplier account has "+mine.length+" submitted quotation(s) and "+LS().filter(x=>!x.demo&&x.supplier_id===currentUser.id).length+" product listing(s). Open Seller Central to manage them.";}
+  return "Choose a buyer or supplier workspace to review its records.";
+ }
+ if(/(compare|best quote|lowest|cheapest|quotation)/.test(t)){
+  if(!buyer)return "Quotation comparison is available in the buyer workspace. Sign in with a buyer account to compare your RFQ responses.";
+  const own=S.rfqs.filter(r=>!r.demo&&r.buyer_id===currentUser.id),withQuotes=own.filter(r=>qCount(r.id)>0);
+  if(!withQuotes.length)return "I don't see any RFQs with supplier quotations yet. Once suppliers respond, open Compare Quotes to review price, MOQ, lead time and documents.";
+  return "You have "+withQuotes.length+" RFQ(s) with supplier responses. Open Compare Quotes to review the responses for your requirements.";
+ }
+ if(/(post|create|write|make).*(rfq|requirement)|rfq/.test(t)){
+  if(!buyer)return "Posting RFQs is a buyer feature. Sign in with a buyer account to create a sourcing requirement.";
+  prefill={chem:q.replace(/.*(?:for|of)\s+/i,"")};return "I can take you to the RFQ form. Add the exact grade, quantity, unit, destination and technical specifications so suppliers can quote accurately.<div class='assist-result'><button class='btn sm' onclick=\"go('buyer')\">Open RFQ form</button></div>";
+ }
+ if(/(product|listing|catalogue|catalog|publish|sell)/.test(t)){
+  if(!seller)return "Product listing management is available to supplier accounts. Approved suppliers can manage products in Seller Central.";
+  return "Your supplier workspace has "+LS().filter(x=>!x.demo&&x.supplier_id===currentUser.id).length+" product listing(s). You can add or update products from Seller Central.<div class='assist-result'><button class='btn sm' onclick=\"go('listings')\">Manage my products</button></div>";
+ }
+ return "I can help with chemical catalogue search, your account's RFQs, supplier listings and quotation comparisons. Try a specific chemical name or ask “Show my RFQs”. I use live marketplace records visible to your account, not outside web data.";
+}
+async function assistantAsk(){
+ const input=$("#assistInput");if(!input)return;
+ const q=input.value.trim();if(!q)return;
+ input.value="";
+ assistantSay(esc(q),"user");
+ if(!currentUser||!sb){assistantSay("Please sign in to use the Gemini-powered assistant. You can still browse the catalogue without signing in.","bot");return;}
+ assistHistory.push({role:"user",text:q});
+ const loading=assistantSay("Thinking…","bot");
+ input.disabled=true;
+ const sendButton=input.parentElement?.querySelector("button");if(sendButton)sendButton.disabled=true;
+ try{
+  const {data,error}=await sb.functions.invoke("chemicalos-assistant",{body:{message:q,history:assistHistory.slice(0,-1).slice(-8)}});
+  if(error)throw error;
+  if(!data||typeof data.reply!=="string")throw new Error(data?.error||"The assistant did not return a response.");
+  loading.remove();
+  assistHistory.push({role:"model",text:data.reply});
+  assistantSay(esc(data.reply),"bot");
+ }catch(error){
+  loading.remove();
+  const message=String(error?.message||"").includes("429")
+   ?"Gemini's free usage limit may have been reached. Please wait and try again."
+   :"I couldn't reach Gemini right now. Check the API project's access, free-tier availability and try again.";
+  assistantSay(esc(message),"bot");
+  console.warn("ChemicalOS Gemini assistant:",error);
+ }finally{
+  input.disabled=false;if(sendButton)sendButton.disabled=false;input.focus();
+ }
+}
+function assistantPrompt(q){const i=$("#assistInput");if(i){i.value=q;assistantAsk();}}
+function rAssistant(){
+ const role=currentUser?(hasRole("buyer")&&hasRole("supplier")?"buyer and supplier":hasRole("buyer")?"buyer":hasRole("supplier")?"supplier":"signed-in"): "guest";
+ $("#v-assistant").innerHTML='<div class="assist-shell"><section class="assist-hero"><span class="assist-orb">✧</span><div class="eyebrow" style="margin-top:15px">CHEMICALOS INTELLIGENCE</div><h1>Your procurement<br>copilot.</h1><p>Explore the chemical catalogue, understand your sourcing activity and navigate procurement workflows using the marketplace information available to your account.</p><span class="assist-status">Gemini AI · '+esc(role)+' access</span></section><div class="assist-suggestions"><button class="assist-chip" onclick="assistantPrompt(\'Find niacinamide\')">Find niacinamide</button><button class="assist-chip" onclick="assistantPrompt(\'Show my RFQs\')">Show my RFQs</button><button class="assist-chip" onclick="assistantPrompt(\'Help me compare quotes\')">Compare my quotes</button><button class="assist-chip" onclick="assistantPrompt(\'How do I post an RFQ?\')">How do I post an RFQ?</button></div><div class="assist-chat"><div class="assist-messages" id="assistMessages"><div class="assist-msg bot"><b>Hello! I am your ChemicalOS procurement copilot.</b><br>Ask me about chemical procurement, RFQ structure, supplier questions or quotation evaluation. Use your Buyer and Seller workspaces for live marketplace records.</div></div><form class="assist-composer" onsubmit="event.preventDefault();assistantAsk()"><input id="assistInput" autocomplete="off" placeholder="Ask about a chemical or procurement task…" aria-label="Ask ChemicalOS Assistant"><button class="btn" type="submit">Ask ↗</button></form><div class="assist-disclaimer">Powered by Google Gemini. Your chat messages and recent chat context are sent to Google to generate replies; ChemicalOS does not send private RFQs, quotations or account records to Gemini. Do not enter confidential business information. Gemini responses can be inaccurate. Independently verify chemical identity, grade, specifications, documents, stock, pricing and supplier claims before purchase.</div></div></div>';
+}
+
 function rData(){
   $("#v-data").innerHTML=`<h2>Data and backup</h2><div class="card" style="margin-bottom:12px"><h3>Shared marketplace database</h3><p class="mut">Status: <b>${SB_ON?(currentUser?"connected · signed in":"connected · sign-in required"):"not connected"}</b>. ${currentUser?"Marketplace data is loaded from Supabase subject to your account permissions.":"Sign in to use shared RFQs, quotations and supplier listings."}</p></div><div class="card"><h3>Export</h3><p class="mut">Creates a JSON copy of the records visible to your signed-in account, including RFQs, quotations, listings, orders and recent activity.</p><div class="acts"><button class="btn" onclick="exp()">Show JSON</button><button class="btn sec" onclick="cp()">Copy JSON</button><button class="btn sec" onclick="dl()">Download JSON</button></div><textarea id="ex" class="hide" style="min-height:180px;margin-top:10px" readonly></textarea></div>
   <div class="card" style="margin-top:12px"><h3>Import and reset</h3><p class="mut">Bulk import and destructive reset are disabled in the connected marketplace. They must be implemented with server-side validation and account-level permissions before they can safely change shared records.</p></div>
