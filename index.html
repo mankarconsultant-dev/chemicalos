@@ -692,7 +692,7 @@ function assistantReply(raw){
   if(!buyer)return "Quotation comparison is available in the buyer workspace. Sign in with a buyer account to compare your RFQ responses.";
   const own=S.rfqs.filter(r=>!r.demo&&r.buyer_id===currentUser.id),withQuotes=own.filter(r=>qCount(r.id)>0);
   if(!withQuotes.length)return "I don't see any RFQs with supplier quotations yet. Once suppliers respond, open Compare Quotes to review price, MOQ, lead time and documents.";
-  return "You have "+withQuotes.length+" RFQ(s) with supplier responses. I can open the comparison for the first one, or choose a specific RFQ from your Compare Quotes page.<div class='assist-result'><b>"+esc(withQuotes[0].chem)+"</b><small>"+qCount(withQuotes[0].id)+" supplier quotation(s)</small><button class='btn sm' style='margin-top:8px' onclick=\\"cmpRfq='"+withQuotes[0].id+"';go('compare')\\">Open comparison</button></div>";
+  return "You have "+withQuotes.length+" RFQ(s) with supplier responses. Open Compare Quotes to review the responses for your requirements.";
  }
  if(/(post|create|write|make).*(rfq|requirement)|rfq/.test(t)){
   if(!buyer)return "Posting RFQs is a buyer feature. Sign in with a buyer account to create a sourcing requirement.";
@@ -704,11 +704,38 @@ function assistantReply(raw){
  }
  return "I can help with chemical catalogue search, your account's RFQs, supplier listings and quotation comparisons. Try a specific chemical name or ask “Show my RFQs”. I use live marketplace records visible to your account, not outside web data.";
 }
-function assistantAsk(){const input=$("#assistInput");if(!input)return;const q=input.value.trim();if(!q)return;input.value="";assistantSay(esc(q),"user");const reply=assistantReply(q);assistantSay(reply,"bot");}
+async function assistantAsk(){
+ const input=$("#assistInput");if(!input)return;
+ const q=input.value.trim();if(!q)return;
+ input.value="";
+ assistantSay(esc(q),"user");
+ if(!currentUser||!sb){assistantSay("Please sign in to use the Gemini-powered assistant. You can still browse the catalogue without signing in.","bot");return;}
+ assistHistory.push({role:"user",text:q});
+ const loading=assistantSay("Thinking…","bot");
+ input.disabled=true;
+ const sendButton=input.parentElement?.querySelector("button");if(sendButton)sendButton.disabled=true;
+ try{
+  const {data,error}=await sb.functions.invoke("chemicalos-assistant",{body:{message:q,history:assistHistory.slice(-8)}});
+  if(error)throw error;
+  if(!data||typeof data.reply!=="string")throw new Error(data?.error||"The assistant did not return a response.");
+  loading.remove();
+  assistHistory.push({role:"model",text:data.reply});
+  assistantSay(esc(data.reply),"bot");
+ }catch(error){
+  loading.remove();
+  const message=String(error?.message||"").includes("429")
+   ?"Gemini's free usage limit may have been reached. Please wait and try again."
+   :"I couldn't reach Gemini right now. Check the API project's access, free-tier availability and try again.";
+  assistantSay(esc(message),"bot");
+  console.warn("ChemicalOS Gemini assistant:",error);
+ }finally{
+  input.disabled=false;if(sendButton)sendButton.disabled=false;input.focus();
+ }
+}
 function assistantPrompt(q){const i=$("#assistInput");if(i){i.value=q;assistantAsk();}}
 function rAssistant(){
  const role=currentUser?(hasRole("buyer")&&hasRole("supplier")?"buyer and supplier":hasRole("buyer")?"buyer":hasRole("supplier")?"supplier":"signed-in"): "guest";
- $("#v-assistant").innerHTML='<div class="assist-shell"><section class="assist-hero"><span class="assist-orb">✧</span><div class="eyebrow" style="margin-top:15px">CHEMICALOS INTELLIGENCE</div><h1>Your procurement<br>copilot.</h1><p>Explore the chemical catalogue, understand your sourcing activity and navigate procurement workflows using the marketplace information available to your account.</p><span class="assist-status">API-free assistant · '+esc(role)+' access</span></section><div class="assist-suggestions"><button class="assist-chip" onclick="assistantPrompt(\'Find niacinamide\')">Find niacinamide</button><button class="assist-chip" onclick="assistantPrompt(\'Show my RFQs\')">Show my RFQs</button><button class="assist-chip" onclick="assistantPrompt(\'Help me compare quotes\')">Compare my quotes</button><button class="assist-chip" onclick="assistantPrompt(\'How do I post an RFQ?\')">How do I post an RFQ?</button></div><div class="assist-chat"><div class="assist-messages" id="assistMessages"><div class="assist-msg bot"><b>Hello! I'm your ChemicalOS procurement copilot.</b><br>Ask me about chemicals, your RFQs, supplier listings or quotation workflows. I use automated matching and the data your account is allowed to see.</div></div><form class="assist-composer" onsubmit="event.preventDefault();assistantAsk()"><input id="assistInput" autocomplete="off" placeholder="Ask about a chemical or procurement task…" aria-label="Ask ChemicalOS Assistant"><button class="btn" type="submit">Ask ↗</button></form><div class="assist-disclaimer">This first version runs without an external AI API. Replies are generated from rules and your available marketplace data; they are not free-form AI advice. Supplier claims, stock, specifications and documents must be independently checked before purchase.</div></div></div>';
+ $("#v-assistant").innerHTML='<div class="assist-shell"><section class="assist-hero"><span class="assist-orb">✧</span><div class="eyebrow" style="margin-top:15px">CHEMICALOS INTELLIGENCE</div><h1>Your procurement<br>copilot.</h1><p>Explore the chemical catalogue, understand your sourcing activity and navigate procurement workflows using the marketplace information available to your account.</p><span class="assist-status">Gemini AI · '+esc(role)+' access</span></section><div class="assist-suggestions"><button class="assist-chip" onclick="assistantPrompt(\'Find niacinamide\')">Find niacinamide</button><button class="assist-chip" onclick="assistantPrompt(\'Show my RFQs\')">Show my RFQs</button><button class="assist-chip" onclick="assistantPrompt(\'Help me compare quotes\')">Compare my quotes</button><button class="assist-chip" onclick="assistantPrompt(\'How do I post an RFQ?\')">How do I post an RFQ?</button></div><div class="assist-chat"><div class="assist-messages" id="assistMessages"><div class="assist-msg bot"><b>Hello! I'm your ChemicalOS procurement copilot.</b><br>Ask me about chemicals, your RFQs, supplier listings or quotation workflows. I use automated matching and the data your account is allowed to see.</div></div><form class="assist-composer" onsubmit="event.preventDefault();assistantAsk()"><input id="assistInput" autocomplete="off" placeholder="Ask about a chemical or procurement task…" aria-label="Ask ChemicalOS Assistant"><button class="btn" type="submit">Ask ↗</button></form><div class="assist-disclaimer">Powered by Google Gemini. Your chat messages and recent chat context are sent to Google to generate replies; ChemicalOS does not send private RFQs, quotations or account records to Gemini. Do not enter confidential business information. Gemini responses can be inaccurate. Independently verify chemical identity, grade, specifications, documents, stock, pricing and supplier claims before purchase.</div></div></div>';
 }
 
 function rData(){
