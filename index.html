@@ -424,8 +424,8 @@ body.auth-gate #v-auth{width:100%;max-width:1120px}
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" onclick="go('home')"><img class="lg" id="lg0" alt="ChemicalOS logo"><b>Chemical<i>OS</i></b></a>
-  <div class="hb"><button class="btn sm sec ai-head-btn" onclick="go('assistant')">✧ <span class="al">AI Copilot</span></button><button class="btn sm ghost" onclick="go('acct')" aria-label="Account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="al">Account</span></button><button class="btn sm sec" onclick="go('sellhome')">Sell</button></div>
-  <form class="hs" onsubmit="hs(event)"><div class="sw"><input id="hq" placeholder="Search chemicals, CAS numbers, suppliers" aria-label="Search chemicals"><button class="sbtn" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div><button type="button" class="btn sm pq" onclick="go('buyer')">Post Requirement</button></form>
+  <div class="hb"><button class="btn sm sec ai-head-btn" onclick="go('assistant')">✧ <span class="al">AI Copilot</span></button><button class="btn sm ghost" onclick="go('acct')" aria-label="Account"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="al">Account</span></button><button id="head-sell" class="btn sm sec" onclick="go('sellhome')">Sell</button></div>
+  <form class="hs" onsubmit="hs(event)"><div class="sw"><input id="hq" placeholder="Search chemicals, CAS numbers, suppliers" aria-label="Search chemicals"><button class="sbtn" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="7" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button></div><button id="head-post-rfq" type="button" class="btn sm pq" onclick="go('buyer')">Post Requirement</button></form>
 </div><div id="catbar" class="catbar"></div></header>
 <nav id="nav"></nav>
 <main>
@@ -648,11 +648,17 @@ function card(l){const ln=[l.moq!=null&&"MOQ "+l.moq+" "+l.unit,l.lead!=null&&"L
   return `<div class="pc" onclick="openL('${l.id}')"><div class="th">${l.demo?'<span class="tag demo">Sample · fictional</span>':""}${canDirect(l)?'<span class="tag dir">Direct order</span>':""}${ICON}</div><div class="pi"><b class="nm">${esc(l.name)}</b>${l.grade||l.pack?`<div class="mut sm">${esc([l.grade,l.pack].filter(Boolean).join(" · "))}</div>`:""}${ln?`<div class="sm">${esc(ln)}</div>`:""}<div class="pb">${plabel(l)}</div>${l.ptype==="fixed"&&l.pdate?`<div class="mut xs">Price confirmed ${esc(l.pdate)}</div>`:""}<div class="ps">${esc(l.sup)}</div>${l.cover?`<div class="mut xs">Delivers: ${esc(l.cover)}</div>`:""}${l.demo?"":stat(l)}</div></div>`}
 const GR={buyer:["Buyer portal",[["buyhome","Overview"],["market","Find chemicals"],["dash","Buying dashboard"],["buyer","Post requirement"],["compare","Compare quotes"],["track","Track orders"]]],supplier:["Seller portal",[["sellhome","Overview"],["listings","My products"],["supplier","Buyer RFQs"]]],tools:["Tools",[["catalog","Chemical reference"],["data","Data & backup"]]]};
 function renderNav(){
- const n=$("#nav");
+ const n=$("#nav"),buyer=hasRole("buyer"),supplier=hasRole("supplier"),guest=!currentUser;
  const active=cur==="home"?"home":(["buyhome","dash","buyer","compare","track"].includes(cur)?"buyhome":(["sellhome","listings","supplier"].includes(cur)?"sellhome":(cur==="assistant"?"assistant":(cur==="market"?"market":"acct"))));
- const items=[["home","Home"],["market","Marketplace"],["buyhome","Buy"],["sellhome","Sell"],["assistant","AI Copilot"],["acct","Account"]];
+ const items=[["home","Home"],["market","Marketplace"]];
+ if(guest||buyer)items.push(["buyhome","Buy"]);
+ if(!guest&&supplier)items.push(["sellhome","Sell"]);
+ items.push(["assistant","AI Copilot"],["acct",guest?"Sign in":"Account"]);
  n.classList.remove("hide");n.classList.add("cos-global-nav");
  n.innerHTML='<div class="nav-inner"><span class="nav-context">CHEMICALOS</span>'+items.map(([k,l])=>'<button class="'+(active===k?"on":"")+'" onclick="go(\''+k+'\')">'+l+'</button>').join("")+'</div>';
+ const sell=$("#head-sell"),post=$("#head-post-rfq");
+ if(sell)sell.style.display=(!guest&&supplier)?"":"none";
+ if(post)post.style.display=(!guest&&buyer)?"":"none";
 }
 function rAcct(){const status=currentProfile?(currentProfile.supplier_approved?"Supplier approved":"Supplier approval pending"):"Not signed in";$("#v-acct").innerHTML=`<h2>Account</h2><div class="card" style="margin-bottom:12px">${currentUser?`<b>${esc(currentProfile?.full_name||currentUser.email)}</b><p class="mut sm">${esc(currentProfile?.company_name||"")} · ${esc(currentProfile?.role||"Account")}</p><p class="mut sm">Backend: connected · ${esc(status)}</p><div class="acts"><button class="btn sm sec" onclick="loadBackendData()">Refresh marketplace data</button><button class="btn sm danger" onclick="authSignOut()">Sign out</button></div>`:`<b>Not signed in</b><p class="mut" style="margin:4px 0 8px">Sign in to post RFQs, submit supplier quotations and manage listings across devices.</p><button class="btn sm" onclick="go('auth')">Sign in or create account</button>`}</div><div class="grid g2">${Object.values(GR).map(g=>`<div class="card"><h3>${g[0]}</h3>${g[1].map(([k,l])=>`<div class="item"><span>${l}</span><button class="btn sm sec" onclick="go('${k}')">Open</button></div>`).join("")}</div>`).join("")}</div>`}
 function rMarket(){
