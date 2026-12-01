@@ -670,6 +670,8 @@ const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAACcCAMAAADPqVDJAA
 const ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>';
 let SUPN=[];
 function hs(e){e.preventDefault();mk.q=$("#hq").value;mk.det=null;go("market")}
+// Shared chemical categories used by navigation filters, product forms and homepage discovery.
+const CATS=["Cosmetic & personal-care ingredients","Emollients & solvents","Surfactants & emulsifiers","Preservatives","Active ingredients","Fragrance & essential oils","Botanical extracts","Polymers & thickeners","Other"];
 function renderCat(){const bar=$("#catbar"),show=["buyhome","market"].includes(cur);bar.classList.toggle("hide",!show);if(!show){bar.innerHTML="";return;}bar.innerHTML=`<button class="${mk.cat?"":"on"}" onclick="mk.cat='';mk.det=null;go('market')">All</button>`+CATS.map(c=>`<button class="${mk.cat===c?"on":""}" onclick="mk.cat='${c}';mk.det=null;go('market')">${c}</button>`).join("")}
 function supGo(i){mk.q=SUPN[i];mk.det=null;go("market")}
 function supData(){const sup={};LS().forEach(l=>{const s=sup[l.sup]||(sup[l.sup]={n:0,demo:true,v:false,first:l.created});s.n++;s.first=Math.min(s.first,l.created);s.v=s.v||isV(l);s.demo=s.demo&&l.demo});SUPN=Object.keys(sup).sort((a,b)=>(sup[a].demo-sup[b].demo)||sup[b].first-sup[a].first);return sup}
