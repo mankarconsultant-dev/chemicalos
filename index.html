@@ -421,6 +421,8 @@ function demo(){
   act:[{t:now,m:"Loaded sample data"}],listings:demoL(),orders:[]};
 }
 let S={rfqs:[],quotes:[],listings:[],orders:[],act:[]};
+const LS=()=>Array.isArray(S.listings)?S.listings:[];
+const OS=()=>Array.isArray(S.orders)?S.orders:[];
 let saveOK=true;
 if(!S.listings){S.listings=demoL();S.orders=[]}
 function demoL(){const d=new Date().toISOString().slice(0,10),B={syn:"",cas:"",app:"",spec:"",mfr:"",pack:"",avail:null,moq:null,ptype:"quote",price:null,cur:"INR",pdate:"",lead:null,cover:"",docs:[],restricted:"Standard",ft:"unknown",tx:"unknown",status:"Active",verif:{status:"Unverified",note:""},demo:true,created:Date.now()},L=o=>Object.assign({id:uid()},B,o);
