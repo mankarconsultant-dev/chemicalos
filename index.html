@@ -778,6 +778,7 @@ function rBuyHome(){
 function supplierVerificationHtml(){
  if(!currentUser||!hasRole("supplier"))return "";
  var v=currentVerification||{},labels={pending:"Pending review",needs_info:"More information requested",verified:"Verified",rejected:"Not approved"};
+ if(v.status==="verified")return '<section class="card"><div class="eyebrow">CHEMICALOS TRUST & VERIFICATION</div><h2>Business verified</h2><p class="mut">Your company verification has been approved. Your public supplier profile displays the business details approved by ChemicalOS.</p><span class="tag ok">Verified</span></section>';
  var f=function(n,l,val){return '<label>'+l+'</label><input name="'+n+'" value="'+esc(val||"")+'">';};
  var sel=function(n,l,opts,val){return '<label>'+l+'</label><select name="'+n+'" required>'+opts.map(function(x){return '<option value="'+x[0]+'" '+(val===x[0]?'selected':'')+'>'+x[1]+'</option>';}).join("")+'</select>';};
  return '<section class="card"><div class="eyebrow">CHEMICALOS TRUST & VERIFICATION</div><div class="sh"><h2>Verify your business</h2><span class="tag">'+(labels[v.status]||"Not submitted")+'</span></div><p class="mut sm">Enter your company details and upload supporting documents. Files and sensitive identifiers are private.</p>'+(v.reviewer_notes?'<div class="banner">'+esc(v.reviewer_notes)+'</div>':'')+
