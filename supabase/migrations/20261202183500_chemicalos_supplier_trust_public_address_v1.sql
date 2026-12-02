@@ -1,0 +1,1 @@
+alter table public.supplier_trust_profiles add column if not exists registered_address text, add column if not exists operating_address text;
