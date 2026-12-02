@@ -53,6 +53,10 @@ begin
     raise exception 'Verification documents must be supplied as a list';
   end if;
 
+  foreach doc in array array[]::jsonb[] loop
+    null;
+  end loop;
+
   if not exists (select 1 from pg_catalog.jsonb_array_elements(new.document_paths) d where d->>'doc_type' = 'PAN proof')
      or not exists (select 1 from pg_catalog.jsonb_array_elements(new.document_paths) d where d->>'doc_type' = 'Business registration proof')
      or not exists (select 1 from pg_catalog.jsonb_array_elements(new.document_paths) d where d->>'doc_type' = 'Business address proof') then
