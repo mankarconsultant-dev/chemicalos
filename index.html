@@ -666,7 +666,30 @@ function rTrack(){
  if(!trkId){el.innerHTML='<div class="portal-heading"><div><div class="eyebrow">BUYER / TRACKING</div><h1>Track your sourcing.</h1><p>Your own RFQs and sourcing milestones will appear here.</p></div></div><div class="card">No live RFQs yet. <button class="btn sm" onclick="go(\'buyer\')">Post a requirement</button></div>';return;}
  const r=mine.find(x=>x.id===trkId),t=r.track||{};
  el.innerHTML='<div class="portal-heading"><div><div class="eyebrow">BUYER / TRACKING</div><h1>Track your sourcing.</h1><p>Keep the sample, testing and follow-up stages visible.</p></div></div><select onchange="trkId=this.value;rTrack()">'+mine.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===r.id?'selected':'')+'>'+esc(x.chem+', '+(x.status||'Open for quotes'))+'</option>').join('')+'</select><form class="card" style="margin-top:10px" onsubmit="saveTrack(event)"><b>'+esc(r.chem)+'</b><span class="mut"> · '+esc(r.qty+' '+r.unit)+' · '+qCount(r.id)+' quote(s) · documents: '+esc((r.docs||['COA','SDS']).join(', '))+'</span><label>Status</label><select name="status">'+opts(ST,r.status||ST[0])+'</select><label>Sample details (requested, sent, courier, tracking)</label><textarea name="sample">'+esc(t.sample)+'</textarea><label>Test result</label><select name="test">'+opts(TS,t.test||TS[0])+'</select><label>Test notes</label><textarea name="tnotes">'+esc(t.tnotes)+'</textarea><div class="chk"><label><input type="checkbox" name="conf" '+(t.conf?'checked':'')+'>Buyer has confirmed the bulk requirement</label></div><div class="row"><div><label>Next action</label><input name="next" value="'+esc(t.next)+'"></div><div><label>Follow-up date</label><input name="fdate" type="date" value="'+esc(t.fdate)+'"></div></div><div class="acts"><button class="btn">Save tracking</button></div></form>';
-}function directWhy(l){return l.status!=="Active"?"This listing is not active.":l.restricted!=="Standard"?"Restricted or regulated product: RFQ only.":l.ptype!=="fixed"?"The price is not fixed. Use an RFQ.":!(l.price>0)?"No price recorded.":!l.pdate?"The date the price was confirmed is missing.":!(l.moq>0&&l.avail>0)?"MOQ or available quantity is missing.":""}
+}
+async function saveTrack(e){
+ e.preventDefault();
+ if(!currentUser||!hasRole("buyer")||!sb){toast("Sign in with the buyer account that owns this RFQ.");return;}
+ const r=S.rfqs.find(x=>x.id===trkId);
+ if(!r||r.demo||r.buyer_id!==currentUser.id){toast("This RFQ is not available in your buyer account.");return;}
+ const f=new FormData(e.target),g=k=>String(f.get(k)||"").trim();
+ const workflowStatus=g("status")||ST[0];
+ const track={sample:g("sample"),test:g("test")||TS[0],tnotes:g("tnotes"),conf:f.get("conf")==="on",next:g("next"),fdate:g("fdate")};
+ try{
+  const {data:existing,error:readError}=await sb.from("rfqs").select("metadata").eq("id",r.id).eq("buyer_id",currentUser.id).single();
+  if(readError)throw readError;
+  const metadata={...(existing.metadata||{}),workflow_status:workflowStatus,track};
+  const {data,error}=await sb.from("rfqs").update({metadata,status:workflowStatus==="Closed"?"closed":"open"}).eq("id",r.id).eq("buyer_id",currentUser.id).select().single();
+  if(error)throw error;
+  const updated=mapRfq(data),idx=S.rfqs.findIndex(x=>x.id===r.id);
+  if(idx>=0)S.rfqs[idx]=updated;else S.rfqs.unshift(updated);
+  save();
+  recordActivity("rfq.tracking_updated","Sourcing tracking updated: "+r.chem,"rfq",r.id,{workflow_status:workflowStatus});
+  toast("Sourcing tracking saved.");
+  rTrack();
+ }catch(err){backendError(err);}
+}
+function directWhy(l){return l.status!=="Active"?"This listing is not active.":l.restricted!=="Standard"?"Restricted or regulated product: RFQ only.":l.ptype!=="fixed"?"The price is not fixed. Use an RFQ.":!(l.price>0)?"No price recorded.":!l.pdate?"The date the price was confirmed is missing.":!(l.moq>0&&l.avail>0)?"MOQ or available quantity is missing.":""}
 const canDirect=l=>!directWhy(l);
 const priceTxt=l=>l.ptype==="fixed"?esc(money(l.price,l.cur)+" / "+l.unit)+' <span class="mut">(fixed, '+(l.pdate?"confirmed "+esc(l.pdate):"date not recorded")+")</span>":l.ptype==="indicative"?esc("about "+money(l.price,l.cur)+" / "+l.unit)+' <span class="mut">(indicative, not binding)</span>':"Quote required";
 const tags=l=>(l.demo?'<span class="tag demo">Sample · fictional</span>':'<span class="tag">'+esc(l.status)+'</span><span class="tag '+(isV(l)?"ok":"")+'">Supplier '+esc(vs(l).toLowerCase())+"</span>")+(canDirect(l)?'<span class="tag">Direct order</span>':"");
