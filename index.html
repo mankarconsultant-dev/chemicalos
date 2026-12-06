@@ -439,6 +439,88 @@ main>section,main>.card,main>.workspace-top,main>.market-hero,main>.wel{animatio
 @media(max-width:480px){body{font-size:16px}main{padding-left:13px;padding-right:13px}.cos-global-nav{padding-left:8px!important;padding-right:8px!important}.cos-global-nav button{padding:10px 12px;font-size:13.5px}.workspace-stat-row span{font-size:12px}.workspace-stat-row b{font-size:21px}.btn.sm{min-height:42px}.row{gap:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* ChemicalOS UX 2.1 — clear, readable, mobile-first buying experience */
+:root{--ux-blue:#3268e8;--ux-ink:#17243b;--ux-muted:#617087;--ux-line:#e1e7f0;--ux-surface:#fff}
+body{font-size:17px;line-height:1.65;color:var(--ux-ink)}
+p,.mut{font-size:16px;line-height:1.7;color:var(--ux-muted)}
+h1{font-size:clamp(29px,4vw,42px);line-height:1.16;letter-spacing:-.045em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.25;letter-spacing:-.025em}
+h3{font-size:19px;line-height:1.35}
+label{font-size:15px;font-weight:650}
+input,select,textarea{font-size:17px;min-height:54px;padding:14px 15px;border-radius:12px}
+.btn{font-size:16px;min-height:54px;padding:14px 20px;border-radius:12px;font-weight:700;transition:transform .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn:hover{transform:translateY(-2px);filter:saturate(1.08);box-shadow:0 9px 22px rgba(50,104,232,.16)}
+.btn:active{transform:scale(.985)}
+.btn.sm{font-size:14px;min-height:46px}
+.logo b{font-size:24px}
+nav button{font-size:16px;padding:13px 17px;min-height:54px}
+.catbar button{font-size:15px;min-height:44px}
+.card{border-radius:17px;box-shadow:0 7px 24px rgba(25,47,83,.055)}
+.buyer-welcome{position:relative;overflow:hidden;padding:clamp(25px,5vw,42px);border:1px solid #dce6fa;border-radius:25px;background:radial-gradient(circle at 95% 0%,rgba(110,158,255,.2),transparent 38%),linear-gradient(135deg,#f8fbff 0%,#eef4ff 55%,#f7f9ff 100%);box-shadow:0 14px 38px rgba(37,83,160,.075);animation:uxRise .55s cubic-bezier(.2,.75,.25,1) both}
+.buyer-welcome:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(50,104,232,.1);border-radius:50%;right:-95px;top:-115px;box-shadow:0 0 0 25px rgba(50,104,232,.025),0 0 0 52px rgba(50,104,232,.02);pointer-events:none}
+.buyer-welcome-kicker,.buyer-section-kicker{font-size:13px;font-weight:800;letter-spacing:.12em;color:#536783}
+.buyer-welcome-kicker{display:flex;align-items:center;gap:9px;margin-bottom:17px}
+.buyer-kicker-dot{width:9px;height:9px;border-radius:50%;background:#20a88c;box-shadow:0 0 0 5px rgba(32,168,140,.12)}
+.buyer-welcome h1{max-width:680px;margin:0 0 12px;font-size:clamp(32px,5vw,46px)}
+.buyer-welcome>p{max-width:670px;margin:0 0 24px;font-size:18px;color:#5e6f87}
+.buyer-primary-actions{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);gap:12px;max-width:720px}
+.buyer-primary-actions .btn{width:100%;justify-content:center}
+.buyer-primary{display:flex;align-items:center;gap:13px;text-align:left;background:linear-gradient(110deg,#2860df,#477cf1);box-shadow:0 10px 22px rgba(50,104,232,.2);padding:13px 19px}
+.buyer-primary b,.buyer-primary small{display:block}.buyer-primary b{font-size:17px}.buyer-primary small{font-size:13px;font-weight:500;opacity:.9;margin-top:2px}
+.buyer-action-icon{font-size:29px;font-weight:400}.buyer-action-arrow{margin-left:auto;font-size:22px}
+.buyer-secondary{background:#fff;border:1px solid #dbe3ef;color:#30425f;display:flex;align-items:center;justify-content:center;gap:12px}
+.buyer-search-card{margin-top:22px;padding:clamp(22px,4vw,32px);border:1px solid var(--ux-line);border-radius:21px;background:#fff;box-shadow:0 8px 28px rgba(25,47,83,.045);animation:uxRise .6s .06s both}
+.buyer-search-card h2,.buyer-overview h2,.buyer-next-steps h2{margin:8px 0 7px}
+.buyer-search-card>p{margin:0 0 18px}
+.buyer-search-row{display:flex;gap:10px}
+.buyer-search-row input{flex:1;min-width:0}
+.buyer-search-row .btn{white-space:nowrap}
+.buyer-overview,.buyer-next-steps{margin-top:30px;animation:uxRise .6s .12s both}
+.buyer-overview-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.buyer-overview-heading h2{margin-bottom:0}
+.buyer-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.buyer-stats>div{background:#fff;border:1px solid var(--ux-line);border-radius:16px;padding:18px 20px;box-shadow:0 5px 18px rgba(25,47,83,.035)}
+.buyer-stats span,.buyer-stats b,.buyer-stats small{display:block}
+.buyer-stats span{font-size:15px;color:#53647c;font-weight:650}
+.buyer-stats b{font-size:32px;line-height:1.25;margin:4px 0;color:#244fbd}
+.buyer-stats small{font-size:13px;color:#7b899d}
+.buyer-next-steps h2{margin-bottom:17px}
+.buyer-next-steps .workspace-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.buyer-next-steps .workspace-action-grid button{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;min-height:190px;padding:20px;border:1px solid var(--ux-line);border-radius:17px;background:linear-gradient(145deg,#fff,#f8faff);box-shadow:0 5px 18px rgba(25,47,83,.04);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.buyer-next-steps .workspace-action-grid button:hover{transform:translateY(-4px);border-color:#b9cdfa;box-shadow:0 13px 28px rgba(40,83,160,.1)}
+.buyer-tile-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:#edf3ff;color:#2e62d5;font-size:25px}
+.buyer-next-steps .workspace-action-grid button b{font-size:18px;color:#1e2c43}
+.buyer-next-steps .workspace-action-grid button small{font-size:15px;line-height:1.5;color:#65748a}
+.buyer-next-steps .workspace-action-grid button i{font-size:14px;font-style:normal;font-weight:750;color:#3268e8;margin-top:auto;padding-top:7px}
+.buyer-help-banner{margin-top:25px;padding:23px;border-radius:18px}
+.buyer-help-banner h2{font-size:21px}
+@keyframes uxRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes uxSoftGlow{0%,100%{box-shadow:0 10px 22px rgba(50,104,232,.18)}50%{box-shadow:0 13px 29px rgba(50,104,232,.27)}}
+.buyer-primary{animation:uxSoftGlow 3.8s ease-in-out 1.2s infinite}
+@media(max-width:680px){
+ body{font-size:17px}
+ .buyer-primary-actions{grid-template-columns:1fr}
+ .buyer-primary-actions .btn{min-height:68px}
+ .buyer-search-row{flex-direction:column}
+ .buyer-search-row .btn{width:100%}
+ .buyer-stats{grid-template-columns:1fr 1fr}
+ .buyer-stats>div{padding:15px}
+ .buyer-next-steps .workspace-action-grid{grid-template-columns:1fr 1fr}
+ .buyer-next-steps .workspace-action-grid button{min-height:190px;padding:15px}
+ .buyer-next-steps .workspace-action-grid button b{font-size:16px}
+ .buyer-next-steps .workspace-action-grid button small{font-size:14px}
+}
+@media(max-width:420px){
+ .buyer-stats{grid-template-columns:1fr 1fr}
+ .buyer-stats b{font-size:28px}
+ .buyer-next-steps .workspace-action-grid{grid-template-columns:1fr}
+ .buyer-next-steps .workspace-action-grid button{min-height:160px}
+ .buyer-welcome{padding:23px 20px}
+ .buyer-welcome>p{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.buyer-primary{animation:none!important}}
+
 </style>
 
 </head>
@@ -817,9 +899,8 @@ function rHome(){
 function rBuyHome(){
  const mine=currentUser&&hasRole("buyer")?S.rfqs.filter(r=>!r.demo&&r.buyer_id===currentUser.id):[];
  const quotes=mine.reduce((n,r)=>n+qCount(r.id),0);
- $("#v-buyhome").innerHTML='<div class="workspace-top buyer-top"><div><div class="eyebrow">CHEMICALOS / BUYER WORKSPACE</div><h1>Make sourcing simpler.</h1><p>Discover ingredients, reach relevant suppliers and manage every requirement from one place.</p></div><div class="workspace-top-actions"><button class="btn" onclick="go(\'buyer\')">＋ Create RFQ</button><button class="btn sec" onclick="go(\'dash\')">Buying dashboard</button></div></div><div class="buyer-search-card"><div><div class="eyebrow">CHEMICAL DISCOVERY</div><h2>What are you looking for?</h2><p>Search by product name, CAS number, grade or supplier.</p></div><div class="buyer-search-row"><input id="buyerPortalSearch" placeholder="e.g. Niacinamide, Glycerin, 56-81-5"><button class="btn" onclick="mk.q=document.getElementById(\'buyerPortalSearch\').value;mk.det=null;go(\'market\')">Search chemicals →</button></div></div><div class="workspace-stat-row"><div><span>Your RFQs</span><b>'+mine.length+'</b></div><div><span>Supplier quotations</span><b>'+quotes+'</b></div><div><span>Workspace</span><b>Buyer</b></div></div><section class="market-section"><div class="market-section-head"><div><div class="eyebrow">PROCUREMENT TOOLS</div><h2>What would you like to do?</h2></div></div><div class="workspace-action-grid"><button onclick="go(\'market\')"><span>⌕</span><b>Find chemicals</b><small>Search the shared product catalogue.</small></button><button onclick="go(\'buyer\')"><span>＋</span><b>Post a requirement</b><small>Tell suppliers your exact specifications.</small></button><button onclick="go(\'compare\')"><span>⇄</span><b>Compare quotations</b><small>Review price, MOQ, lead time and details.</small></button><button onclick="go(\'track\')"><span>↗</span><b>Track orders</b><small>Follow accepted quotations and fulfilment.</small></button></div></section><section class="market-ai-banner compact-ai"><div><div class="eyebrow">AI PROCUREMENT COPILOT</div><h2>Need help with a chemical or RFQ?</h2><p>Ask the Gemini assistant for sourcing guidance or help structuring a requirement.</p></div><button class="btn" onclick="go(\'assistant\')">Ask AI Copilot ✧</button></section>';
-}
-function supplierVerificationHtml(){
+ $("#v-buyhome").innerHTML='<section class="buyer-welcome"><div class="buyer-welcome-kicker"><span class="buyer-kicker-dot"></span> YOUR BUYING WORKSPACE</div><h1>What do you need to buy?</h1><p>Find ingredients, request prices from suppliers and keep your purchases organised—all in one place.</p><div class="buyer-primary-actions"><button class="btn buyer-primary" onclick="go(\'buyer\')"><span class="buyer-action-icon">＋</span><span><b>Request a price</b><small>Tell suppliers what chemical you need</small></span><span class="buyer-action-arrow">→</span></button><button class="btn sec buyer-secondary" onclick="go(\'dash\')">View my buying activity <span>→</span></button></div></section><section class="buyer-search-card"><div class="buyer-section-kicker">FIND A CHEMICAL</div><h2>Search the ingredient marketplace</h2><p>Enter a product name, CAS number or supplier name to get started.</p><form class="buyer-search-row buyer-search-form" onsubmit="event.preventDefault();mk.q=document.getElementById(\'buyerPortalSearch\').value.trim();mk.det=null;go(\'market\')"><input id="buyerPortalSearch" aria-label="Chemical or supplier name" placeholder="Try Niacinamide or Glycerin"><button class="btn" type="submit">Search marketplace <span>→</span></button></form></section><section class="buyer-overview"><div class="buyer-overview-heading"><div><div class="buyer-section-kicker">YOUR ACTIVITY</div><h2>Your buying at a glance</h2></div><button class="lk" onclick="go(\'dash\')">Open dashboard →</button></div><div class="workspace-stat-row buyer-stats"><div><span>My requirements</span><b>'+mine.length+'</b><small>Requests you have posted</small></div><div><span>Supplier quotations</span><b>'+quotes+'</b><small>Prices received so far</small></div></div></section><section class="buyer-next-steps"><div class="buyer-section-kicker">QUICK ACTIONS</div><h2>What would you like to do next?</h2><div class="workspace-action-grid"><button onclick="go(\'market\')"><span class="buyer-tile-icon">⌕</span><b>Find chemicals</b><small>Browse products and supplier listings.</small><i>Explore marketplace →</i></button><button onclick="go(\'buyer\')"><span class="buyer-tile-icon">＋</span><b>Request a price</b><small>Share your quantity and specifications.</small><i>Post a requirement →</i></button><button onclick="go(\'compare\')"><span class="buyer-tile-icon">⇄</span><b>Compare prices</b><small>Review supplier offers side by side.</small><i>Compare quotations →</i></button><button onclick="go(\'track\')"><span class="buyer-tile-icon">↗</span><b>Track an order</b><small>Check progress on your purchases.</small><i>View order tracking →</i></button></div></section><section class="market-ai-banner compact-ai buyer-help-banner"><div><div class="eyebrow">NEED A HAND?</div><h2>Not sure which ingredient or grade you need?</h2><p>Ask ChemicalOS AI Copilot for help understanding a product or preparing a buying request.</p></div><button class="btn" onclick="go(\'assistant\')">Ask AI Copilot ✧</button></section>';
+}function supplierVerificationHtml(){
  if(!currentUser||!hasRole("supplier"))return "";
  var v=currentVerification||{},labels={pending:"Verification pending",needs_info:"More information requested",verified:"Verified",rejected:"Not approved"};
  if(v.status==="verified")return '<section class="card"><div class="eyebrow">CHEMICALOS TRUST & VERIFICATION</div><h2>Business verified</h2><p class="mut">Your company verification has been approved. Your public supplier profile displays the business details approved by ChemicalOS.</p><span class="tag ok">Verified</span></section>';
