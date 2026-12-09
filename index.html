@@ -988,7 +988,7 @@ function rMarket(){
   <div class="row" style="margin-top:8px"><input type="number" min="0" value="${esc(mk.pmax)}" placeholder="Max price per unit" oninput="mk.pmax=this.value;mkList()"><input type="number" min="0" value="${esc(mk.mmax)}" placeholder="Max MOQ" oninput="mk.mmax=this.value;mkList()"></div>
   <div class="row" style="margin-top:8px">${sel("sup",[["","Any supplier status"],["v","Verified suppliers"],["n","Not verified"]])}${sel("av",[["1","Available only"],["","Include unavailable"]])}</div>
   <div style="margin-top:8px">${sel("demo",[["1","Show sample listings (fictional)"],["0","Hide sample listings"]])}</div></details>
-  <div id="cnt" class="mut nt"></div>${REG.includes(mk.cat)?'<div class="banner">Some products in this category are regulated or hazardous. Buying may need documents, permits or buyer checks, and many items are RFQ only.</div>':""}<div id="ml" class="pg"></div>`;mkList();
+  <div id="cnt" class="mut nt"></div>${(typeof REG!=="undefined"&&Array.isArray(REG)&&REG.includes(mk.cat))?'<div class="banner">Some products in this category are regulated or hazardous. Buying may need documents, permits or buyer checks, and many items are RFQ only.</div>':""}<div id="ml" class="pg"></div>`;mkList();
 }
 function smartText(v){return String(v||"").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9.-]+/g," ").trim()}
 function smartListingScore(l,q){
