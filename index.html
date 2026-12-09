@@ -521,6 +521,89 @@ nav button{font-size:16px;padding:13px 17px;min-height:54px}
 }
 @media(prefers-reduced-motion:reduce){.buyer-primary{animation:none!important}}
 
+
+/* ChemicalOS experience redesign — global navigation, hierarchy and responsive clarity */
+:root{--ux-ink:#17243b;--ux-muted:#63738b;--ux-blue:#3268e8;--ux-border:#e1e8f2;--ux-bg:#f5f8fd}
+html{scroll-behavior:smooth}
+body{font-size:17px;line-height:1.65;color:var(--ux-ink);background:linear-gradient(180deg,#f8faff 0,#f4f7fc 420px,#f7f9fc 100%)}
+body::before{background:#fff}
+header.top{background:rgba(255,255,255,.96);color:var(--ux-ink);border-bottom:1px solid #e6ebf3;box-shadow:0 4px 20px rgba(24,45,80,.035)}
+.wrap{max-width:1280px;min-height:76px;padding:12px 22px;gap:14px}
+.logo{gap:11px}.lg{width:46px;height:46px;border-radius:12px;box-shadow:0 4px 12px rgba(36,91,194,.12)}
+.logo b{font-size:26px;letter-spacing:-.045em;color:#182640}.logo i{color:#3268e8}
+.hb{gap:8px}.hb .btn{min-height:44px;border-radius:11px;padding:10px 15px}
+.hs{flex:1 1 430px;gap:9px;align-items:center}.hs .sw{flex:1;display:flex;min-width:0;border:1px solid #e0e7f1;border-radius:13px;background:#f7f9fd;padding:4px}.hs input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;min-height:44px;font-size:15px;padding:8px 13px}.hs .sbtn{width:42px;height:42px;border:0;border-radius:10px;background:#eaf1ff;color:#3268e8}
+.hs #head-post-rfq{min-height:48px;border-radius:12px;padding:11px 18px}
+.catbar{max-width:1280px;padding:0 20px 9px}
+.catbar button{color:#62728a;font-size:14px;padding:9px 14px;border-radius:999px}
+.catbar button.on{color:#245bd0;background:#edf3ff}
+nav.cos-global-nav{top:0;background:rgba(255,255,255,.92);box-shadow:0 5px 18px rgba(26,46,80,.035);border-bottom:1px solid #e5ebf4}
+.cos-global-nav .nav-inner{min-height:62px;gap:8px}
+.cos-global-nav .nav-context{font-size:11px;color:#8a98ad;padding-right:22px}
+.cos-global-nav button{font-size:15px;padding:17px 19px;border-radius:10px 10px 0 0}
+main{max-width:1280px;padding:26px 22px 72px}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.13;letter-spacing:-.045em}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.25;letter-spacing:-.03em}
+h3{font-size:20px;line-height:1.35}
+p,.mut{font-size:16px;line-height:1.7}
+label{font-size:15px;font-weight:650}
+input,select,textarea{font-size:16px;min-height:52px;border-radius:12px;padding:12px 15px}
+.btn{min-height:50px;padding:12px 19px;border-radius:12px;font-size:15px;font-weight:700;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(50,104,232,.15)}
+.btn:active{transform:scale(.985)}
+.btn.sm{min-height:43px;font-size:14px}
+.card{border-radius:18px;padding:20px;box-shadow:0 8px 26px rgba(26,48,83,.045);transition:box-shadow .22s ease,border-color .22s ease,transform .22s ease}
+.card:hover{border-color:#d2def0;box-shadow:0 13px 32px rgba(26,48,83,.075)}
+.market-hero{margin:12px 0 24px;min-height:400px;padding:clamp(30px,5vw,66px);border-radius:30px;background:radial-gradient(circle at 90% 12%,rgba(90,137,245,.18),transparent 30%),linear-gradient(120deg,#fff 0%,#f0f5ff 58%,#eefaf7 100%);box-shadow:0 22px 65px rgba(28,53,91,.075);animation:uxFadeUp .65s cubic-bezier(.2,.75,.25,1) both}
+.market-hero h1{font-size:clamp(39px,5.4vw,66px);line-height:1.04;letter-spacing:-.065em}
+.market-hero p{font-size:18px;line-height:1.7}
+.market-search{border-radius:16px;padding:8px}
+.market-search input{font-size:16px;min-height:52px}
+.market-search .btn{min-height:52px}
+.market-trust-strip{margin:0 0 34px;padding:18px 22px;border:1px solid #e3eaf4;border-radius:17px;background:rgba(255,255,255,.8);font-size:14px}
+.market-section{margin:38px 0}
+.market-section-head h2{font-size:29px}
+.market-section-head p{font-size:16px}
+.portal-heading{margin:12px 0 25px}
+.portal-heading h1{font-size:clamp(32px,4vw,46px)}
+.portal-heading p{font-size:17px}
+.workspace-top,.portal-welcome{border-radius:24px}
+.foot{font-size:13px;line-height:1.65;padding:25px 22px}
+@keyframes uxFadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes uxCardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+main>section:not(.hide){animation:uxCardIn .42s ease both}
+body[data-view="buyhome"] .hs,body[data-view="buyhome"] #head-post-rfq{display:none!important}
+body[data-view="buyhome"] .catbar{display:none!important}
+@media(max-width:760px){
+ body{font-size:16px}
+ .wrap{min-height:68px;padding:10px 16px;gap:8px}
+ .logo b{font-size:24px}.lg{width:43px;height:43px}
+ .hb .ai-head-btn,.hb button[aria-label="Account"],.hb #head-sell{display:none!important}
+ .hs{display:none!important}
+ .catbar{display:none!important}
+ nav.cos-global-nav{top:0}
+ .cos-global-nav .nav-inner{min-height:56px;gap:3px}
+ .cos-global-nav .nav-context{display:none}
+ .cos-global-nav button{font-size:14px;padding:15px 14px}
+ main{padding:18px 15px 54px}
+ .market-hero{min-height:0;padding:29px 23px;border-radius:23px;margin:0 0 18px}
+ .market-hero h1{font-size:clamp(35px,9vw,46px)}
+ .market-hero p{font-size:17px}
+ .market-search{flex-direction:column;padding:8px}
+ .market-search .btn{width:100%}
+ .market-trust-strip{padding:15px;border-radius:15px}
+ .market-section{margin:30px 0}
+ .card{padding:17px}
+ .btn{min-height:52px}
+}
+@media(max-width:420px){
+ .wrap{padding:9px 13px}
+ .logo b{font-size:22px}
+ .cos-global-nav button{padding:14px 12px;font-size:13px}
+ main{padding-left:13px;padding-right:13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
 </style>
 
 </head>
@@ -661,7 +744,7 @@ function log(m){S.act.unshift({t:Date.now(),m});S.act=S.act.slice(0,30)}
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.remove("hide");clearTimeout(tt);tt=setTimeout(()=>t.classList.add("hide"),2800)}
 const VIEWS=[["home","Home"],["buyhome","Buyer portal"],["sellhome","Seller portal"],["market","Browse"],["assistant","AI Assistant"],["dash","Dashboard"],["buyer","Buyer"],["supplier","Supplier"],["listings","Listings"],["compare","Compare"],["track","Track"],["catalog","Catalog"],["data","Data"]];
 let cur="market",cmpRfq=null,sortBy="price",prefill=null,qPre=null,publicBrowsing=false,authMode="signin";
-function go(v){if(!currentUser&&!publicBrowsing&&v!=="auth")v="auth";if(v==="auth")publicBrowsing=false;if(["dash","buyer","compare","track"].includes(v)&&(!currentUser||!hasRole("buyer"))){if(!currentUser){toast("Sign in with a buyer account to continue.");v="auth";}else{toast("Buyer account access is required.");v="buyhome";}}if(["listings","supplier"].includes(v)&&(!currentUser||!hasRole("supplier"))){if(!currentUser){toast("Sign in with a supplier account to continue.");v="auth";}else{toast("Supplier account access is required.");v="sellhome";}}if(v==="auth")publicBrowsing=false;document.body.classList.toggle("auth-gate",!currentUser&&!publicBrowsing&&v==="auth");cur=v;[...VIEWS,["auth"],["sup"],["acct"]].forEach(([k])=>$("#v-"+k).classList.toggle("hide",k!==v));renderNav();renderCat();({home:rHome,buyhome:rBuyHome,sellhome:rSellHome,auth:rAuth,sup:rSup,acct:rAcct,market:rMarket,assistant:rAssistant,listings:rListings,dash:rDash,track:rTrack,buyer:rBuyer,supplier:rSupplier,compare:rCompare,catalog:rCatalog,data:rData})[v]();window.scrollTo(0,0)}
+function go(v){if(!currentUser&&!publicBrowsing&&v!=="auth")v="auth";if(v==="auth")publicBrowsing=false;if(["dash","buyer","compare","track"].includes(v)&&(!currentUser||!hasRole("buyer"))){if(!currentUser){toast("Sign in with a buyer account to continue.");v="auth";}else{toast("Buyer account access is required.");v="buyhome";}}if(["listings","supplier"].includes(v)&&(!currentUser||!hasRole("supplier"))){if(!currentUser){toast("Sign in with a supplier account to continue.");v="auth";}else{toast("Supplier account access is required.");v="sellhome";}}if(v==="auth")publicBrowsing=false;document.body.classList.toggle("auth-gate",!currentUser&&!publicBrowsing&&v==="auth");cur=v;document.body.dataset.view=v;[...VIEWS,["auth"],["sup"],["acct"]].forEach(([k])=>$("#v-"+k).classList.toggle("hide",k!==v));renderNav();renderCat();({home:rHome,buyhome:rBuyHome,sellhome:rSellHome,auth:rAuth,sup:rSup,acct:rAcct,market:rMarket,assistant:rAssistant,listings:rListings,dash:rDash,track:rTrack,buyer:rBuyer,supplier:rSupplier,compare:rCompare,catalog:rCatalog,data:rData})[v]();window.scrollTo(0,0)}
 const qCount=id=>S.quotes.filter(q=>q.rfq===id).length;
 const rfqName=id=>{const r=S.rfqs.find(x=>x.id===id);return r?r.chem:"(removed RFQ)"};
 function rfqRow(r,btns){return `<div class="item"><div><b>${esc(r.chem)}</b>${r.demo?'<span class="tag demo">'+(r.scn?"test scenario":"fictional")+'</span>':""}<small>${esc(r.qty)} ${esc(r.unit)} · ${esc(r.loc||"location not set")} · needed ${esc(r.date||"date not set")} · ${qCount(r.id)} quote(s) · ${esc(r.status||"Open for quotes")}</small></div><div class="acts" style="margin:0">${btns}</div></div>`}
@@ -878,7 +961,7 @@ let SUPN=[];
 function hs(e){e.preventDefault();mk.q=$("#hq").value;mk.det=null;go("market")}
 // Shared chemical categories used by navigation filters, product forms and homepage discovery.
 const CATS=["Cosmetic & personal-care ingredients","Emollients & solvents","Surfactants & emulsifiers","Preservatives","Active ingredients","Fragrance & essential oils","Botanical extracts","Polymers & thickeners","Other"];
-function renderCat(){const bar=$("#catbar"),show=["buyhome","market"].includes(cur);bar.classList.toggle("hide",!show);if(!show){bar.innerHTML="";return;}bar.innerHTML=`<button class="${mk.cat?"":"on"}" onclick="mk.cat='';mk.det=null;go('market')">All</button>`+CATS.map(c=>`<button class="${mk.cat===c?"on":""}" onclick="mk.cat='${c}';mk.det=null;go('market')">${c}</button>`).join("")}
+function renderCat(){const bar=$("#catbar"),show=cur==="market";bar.classList.toggle("hide",!show);if(!show){bar.innerHTML="";return;}bar.innerHTML=`<button class="${mk.cat?"":"on"}" onclick="mk.cat='';mk.det=null;go('market')">All</button>`+CATS.map(c=>`<button class="${mk.cat===c?"on":""}" onclick="mk.cat='${c}';mk.det=null;go('market')">${c}</button>`).join("")}
 function supGo(i){mk.q=SUPN[i];mk.det=null;go("market")}
 function supData(){const sup={};LS().forEach(l=>{const s=sup[l.sup]||(sup[l.sup]={n:0,demo:true,v:false,first:l.created});s.n++;s.first=Math.min(s.first,l.created);s.v=s.v||isV(l);s.demo=s.demo&&l.demo});SUPN=Object.keys(sup).sort((a,b)=>(sup[a].demo-sup[b].demo)||sup[b].first-sup[a].first);return sup}
 const empty=(t,m,x)=>`<div class="empty"><span class="ci">${ICON}</span><div><b>${t}</b><div class="mut">${m}</div><div class="acts" style="margin-top:8px"><button class="btn sm" onclick="go('listings')">List a product</button><button class="btn sm sec" onclick="go('buyer')">Post Requirement</button>${x||""}</div></div></div>`;
