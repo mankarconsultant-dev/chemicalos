@@ -669,6 +669,18 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid rgb
 @media(max-width:390px){.cos-global-nav button{font-size:10px}main{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){main>section:not(.hide){animation:none}.workspace-card,.btn,.cos-global-nav button{transition:none}}
 
+
+/* Navigation controls: visible icon labels on every screen size */
+.cos-global-nav .nav-inner>button{display:flex;align-items:center;justify-content:center;gap:8px}
+.cos-global-nav .nav-icon{display:inline-grid;place-items:center;width:22px;height:22px;font-size:21px;line-height:1}
+.cos-global-nav .nav-label{display:inline-block}
+@media(max-width:760px){
+ .cos-global-nav .nav-inner>button{flex:1 1 0;flex-direction:column;gap:3px;padding:7px 2px}
+ .cos-global-nav .nav-icon{font-size:21px;width:24px;height:23px}
+ .cos-global-nav .nav-label{font-size:10px;line-height:1.1}
+}
+@media(max-width:390px){.cos-global-nav .nav-label{font-size:9px}}
+
 </style>
 
 </head>
@@ -958,8 +970,9 @@ function renderNav(){
  if(guest||buyer)items.push(["buyhome","Buy"]);
  if(!guest&&supplier)items.push(["sellhome","Sell"]);
  items.push(["assistant","AI Copilot"],["acct",guest?"Sign in":"Account"]);
+ const icons={home:"⌂",market:"⌕",buyhome:"↗",sellhome:"＋",assistant:"✧",acct:"◎"};
  n.classList.remove("hide");n.classList.add("cos-global-nav");
- n.innerHTML='<div class="nav-inner"><span class="nav-context">CHEMICALOS</span>'+items.map(([k,l])=>'<button class="'+(active===k?"on":"")+'" onclick="go(\''+k+'\')">'+l+'</button>').join("")+'</div>';
+ n.innerHTML='<div class="nav-inner"><span class="nav-context">CHEMICALOS</span>'+items.map(([k,l])=>'<button type="button" class="'+(active===k?"on":"")+'" data-view="'+k+'" aria-label="'+l+'" onclick="go(this.dataset.view)"><span class="nav-icon" aria-hidden="true">'+icons[k]+'</span><span class="nav-label">'+l+'</span></button>').join("")+'</div>';
  const sell=$("#head-sell"),post=$("#head-post-rfq");
  if(sell)sell.style.display=(!guest&&supplier)?"":"none";
  if(post)post.style.display=(!guest&&buyer)?"":"none";
