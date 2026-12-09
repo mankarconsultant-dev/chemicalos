@@ -604,6 +604,71 @@ body[data-view="buyhome"] .catbar{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* ChemicalOS frontend redesign v1 */
+:root{--cos-ink:#17243b;--cos-muted:#66758d;--cos-blue:#315fce;--cos-line:#e3eaf4;--cos-shadow:0 14px 38px rgba(26,48,84,.075)}
+body{color:var(--cos-ink);background:radial-gradient(ellipse at 12% 0%,rgba(75,124,241,.075),transparent 34%),linear-gradient(180deg,#f8faff 0%,#f3f6fb 100%);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header.top{background:rgba(255,255,255,.96);backdrop-filter:blur(18px);border-bottom:1px solid var(--cos-line);box-shadow:0 5px 24px rgba(25,48,83,.04)}
+.wrap{min-height:82px;max-width:1320px;padding:13px 26px}
+.logo .lg{width:46px;height:46px;border-radius:14px}
+.logo b{font-size:25px;letter-spacing:-.055em}
+.cos-global-nav{z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-bottom:1px solid rgba(222,230,241,.9);box-shadow:0 8px 22px rgba(25,48,83,.035)}
+.cos-global-nav .nav-inner{max-width:1320px;min-height:68px;gap:7px}
+.cos-global-nav .nav-context{font-size:10px;font-weight:850;letter-spacing:.17em;color:#a0adbf;margin-right:auto}
+.cos-global-nav button{min-height:46px;padding:11px 17px;border:1px solid transparent;border-radius:13px;background:transparent;font-size:14px;font-weight:700;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
+.cos-global-nav button:hover{background:#f3f6fc;color:#244fba;transform:translateY(-1px)}
+.cos-global-nav button.on{background:#edf3ff;border-color:#dce7ff;color:#2859c3;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+main{max-width:1320px;padding:34px 26px 90px}
+main>section:not(.hide){animation:cosSectionIn .48s cubic-bezier(.2,.75,.25,1) both}
+@keyframes cosSectionIn{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+h1,h2,h3{color:#182640}h1{font-weight:780;letter-spacing:-.05em}h2{font-weight:750;letter-spacing:-.035em}
+p,.mut{color:var(--cos-muted)}
+.card,.workspace-card,.buyer-search-card,.buyer-stats>div{border:1px solid var(--cos-line);box-shadow:0 7px 24px rgba(25,48,83,.045)}
+.card{border-radius:20px;background:rgba(255,255,255,.97)}
+input,select,textarea{border:1px solid #dce4f0;background:#fff;color:#1c2b43;transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus,textarea:focus{border-color:#86a8f7;box-shadow:0 0 0 4px rgba(64,112,220,.11);outline:0}
+.btn{border-radius:13px;font-weight:720;letter-spacing:-.01em}
+.btn:not(.sec):not(.ghost):not(.danger){background:linear-gradient(115deg,#2858c5,#477cf0);box-shadow:0 7px 17px rgba(49,95,206,.17)}
+.btn:not(.sec):not(.ghost):not(.danger):hover{box-shadow:0 11px 25px rgba(49,95,206,.24)}
+.btn.sec,.btn.ghost{border:1px solid #dfe6f1;background:#fff;color:#34445e}
+.market-hero{border:1px solid #dce6f5;background:radial-gradient(circle at 85% 12%,rgba(76,126,238,.18),transparent 31%),radial-gradient(circle at 15% 100%,rgba(20,155,136,.08),transparent 32%),linear-gradient(125deg,#fff 0%,#f1f5ff 62%,#f1faf8 100%);box-shadow:0 22px 58px rgba(27,54,98,.08)}
+.market-hero h1 span{background:linear-gradient(100deg,#315fce,#159c8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.market-search{border-color:#dce5f2;box-shadow:0 12px 30px rgba(32,60,108,.08)}
+.market-workspace-grid{gap:18px}
+.workspace-card{border-radius:22px;min-height:245px;padding:27px;background:linear-gradient(145deg,#fff,#f8faff)}
+.workspace-card b{font-size:24px;letter-spacing:-.035em}
+.workspace-card strong{margin-top:auto;color:#315fce}
+.workspace-card:hover{transform:translateY(-5px);box-shadow:0 18px 38px rgba(32,60,108,.1)}
+.buyer-welcome{border:1px solid #d8e4f7;background:radial-gradient(circle at 92% 5%,rgba(72,122,236,.19),transparent 32%),linear-gradient(125deg,#fff,#eff4ff 66%,#f2faf8);box-shadow:0 18px 44px rgba(38,73,133,.075)}
+.buyer-search-card{border-radius:22px}
+.buyer-next-steps .workspace-action-grid button{border-radius:19px}
+.portal-heading{padding:4px 0 6px}
+.portal-metrics>div{border:1px solid var(--cos-line);border-radius:17px;background:#fff;padding:18px;box-shadow:0 7px 22px rgba(25,48,83,.04)}
+.eyebrow{font-weight:850;letter-spacing:.14em;color:#71819b}
+.market-section-head{align-items:center}
+.market-section-head h2{font-size:clamp(24px,3vw,31px)}
+.market-section-head p{font-size:15px}
+.tag{border-radius:999px}
+.toast{border-radius:14px;box-shadow:var(--cos-shadow)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid rgba(49,95,206,.32);outline-offset:3px}
+@media(max-width:760px){
+ .wrap{min-height:68px;padding:9px 15px}
+ .cos-global-nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:100;padding:0 7px calc(env(safe-area-inset-bottom,0px) + 3px);border-top:1px solid #e2e8f1;border-bottom:0;background:rgba(255,255,255,.95);box-shadow:0 -9px 30px rgba(23,42,75,.09)}
+ .cos-global-nav .nav-inner{min-height:65px;gap:2px;justify-content:space-around;overflow-x:auto}
+ .cos-global-nav .nav-context{display:none}
+ .cos-global-nav button{flex:1 1 0;min-width:0;min-height:58px;padding:9px 5px;border:0;border-radius:12px;font-size:12px}
+ .cos-global-nav button.on{background:#edf3ff;box-shadow:none}
+ main{padding:20px 15px calc(104px + env(safe-area-inset-bottom,0px))}
+ .market-hero{padding:28px 22px;border-radius:23px}
+ .market-hero-side{min-height:150px}.hero-orbit{width:140px;height:140px}
+ .market-workspace-grid{grid-template-columns:1fr}.workspace-card{min-height:200px}
+ .buyer-welcome{padding:25px 21px}
+ footer.foot{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ body.auth-gate .cos-global-nav{display:none}
+}
+@media(max-width:390px){.cos-global-nav button{font-size:10px}main{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){main>section:not(.hide){animation:none}.workspace-card,.btn,.cos-global-nav button{transition:none}}
+
 </style>
 
 </head>
