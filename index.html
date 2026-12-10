@@ -681,7 +681,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid rgb
 }
 @media(max-width:390px){.cos-global-nav .nav-label{font-size:9px}}
 
-</style>
+\n/* Marketplace page header: clear hierarchy and balanced mobile layout */\n.market-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 18px;padding:22px 24px;border:1px solid #e0e9f7;border-radius:20px;background:linear-gradient(118deg,#fff 0%,#f1f5ff 72%,#eefaf8 100%);box-shadow:0 8px 24px rgba(34,63,112,.045)}\n.market-head-copy{min-width:0}.market-eyebrow{margin-bottom:6px;color:#5271a4;font-size:11px;font-weight:750;letter-spacing:.13em}.market-head h1{margin:0;color:#172640;font-size:clamp(23px,3vw,31px);font-weight:760;letter-spacing:-.045em;line-height:1.15}.market-head p{margin:7px 0 0;color:#687991;font-size:14px;line-height:1.5}.market-cta{flex:0 0 auto;min-height:46px;padding:0 18px;white-space:nowrap;border-radius:12px}\n@media(max-width:560px){.market-head{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-bottom:15px;padding:18px 17px;border-radius:17px}.market-head h1{font-size:25px}.market-head p{font-size:13.5px}.market-cta{width:100%;min-height:46px}}\n</style>
 
 </head>
 <body>
@@ -981,7 +981,7 @@ function rAcct(){const status=currentProfile?(currentProfile.supplier_approved?"
 function rMarket(){
   if(mk.det)return mkDetail();
   const sel=(k,L)=>`<select onchange="mk.${k}=this.value;mkList()">${L.map(([v,t])=>`<option value="${v}" ${mk[k]===v?"selected":""}>${t}</option>`).join("")}</select>`;
-  $("#v-market").innerHTML=`<div class="sh"><h2 style="margin:0">${mk.cat?esc(mk.cat):"All chemicals"}</h2><button class="btn sm" onclick="prefill={chem:mk.q};go('buyer')">Post Requirement</button></div>
+  $("#v-market").innerHTML=`<section class="market-head"><div class="market-head-copy"><div class="market-eyebrow">CHEMICAL MARKETPLACE</div><h1>${mk.cat?esc(mk.cat):"Explore chemicals"}</h1><p>Find ingredients, compare supplier listings or request a price for what you need.</p></div><button class="btn market-cta" onclick="prefill={chem:mk.q};go('buyer')"><span aria-hidden="true">＋</span> Post a requirement</button></section>
   <input class="bs" value="${esc(mk.q)}" placeholder="Search name, synonym, CAS number or supplier" oninput="mk.q=this.value;mkList()">
   <details class="flt"><summary>Filters and sorting</summary><div class="row">${sel("sort",[["new","Newest first"],["price","Price, low to high"],["moq","MOQ, low to high"],["name","Name A to Z"]])}${sel("type",[["","Any listing type"],["direct","Direct order"],["quote","Quote required"]])}</div>
   <div class="row" style="margin-top:8px"><input value="${esc(mk.grade)}" placeholder="Grade" oninput="mk.grade=this.value;mkList()"><input value="${esc(mk.loc)}" placeholder="Delivery location" oninput="mk.loc=this.value;mkList()"></div>
